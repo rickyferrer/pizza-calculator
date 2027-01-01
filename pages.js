@@ -1,7 +1,7 @@
 // Writes the pages search engines and AI tools read: one per shop, one per neighborhood, a best-value answer page,
 // plus the lists inside the map and directory, the sitemap and robots.txt. Everything comes from data.js.
 const fs=require('fs'),path=require('path');
-const {unpriced,reportForm,area,cents,sizeText,slug,esc,usd,ct,pic,best,dirHtml}=require('./public/calc.js');
+const {TIP,tipHtml,unpriced,reportForm,area,cents,sizeText,slug,esc,usd,ct,pic,best,dirHtml}=require('./public/calc.js');
 const SITE='https://bkpizzaindex.com',NAME='Brooklyn Pizza Index';
 module.exports=(out,SHOPS,CHECKED)=>{
  const ISO=new Date(CHECKED+' 12:00 UTC').toISOString().slice(0,10);
@@ -26,7 +26,7 @@ module.exports=(out,SHOPS,CHECKED)=>{
  const crumbs=list=>ld({'@type':'BreadcrumbList',itemListElement:list.map(([n,u],i)=>({'@type':'ListItem',position:i+1,name:n,item:SITE+u}))});
  const itemList=(name,list)=>ld({'@type':'ItemList',name,numberOfItems:list.length,itemListOrder:'https://schema.org/ItemListOrderAscending',itemListElement:list.map((r,i)=>({'@type':'ListItem',position:i+1,name:r.s.name,url:SITE+url(r.s)}))});
  const more=`<p>${A('/best-value-pizza-brooklyn','Best-value pizza in Brooklyn')}${A('/directory','All shops')}${A('/calculator','Pizza calculator')}${A('/privacy','Privacy')}</p><p>${hoods.map(h=>A(hoodUrl(h),h+' pizza')).join('')}</p>`;
- const foot=`<footer class="foot"><div>${more}<p class="muted">Prices checked ${CHECKED}. They change, so confirm with the shop.</p></div></footer>`;
+ const foot=`<footer class="foot"><div>${tipHtml('footer')}${more}<p class="muted">Prices checked ${CHECKED}. They change, so confirm with the shop.</p></div></footer>`;
  const page=({title,desc,u,body,extra='',noindex,type})=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -100,6 +100,7 @@ ${large.length>2&&small.length>2?`<h2>Is a bigger pizza a better deal?</h2><p>Us
 <h2>Maps and ratings</h2><p>The map and ratings come from Google Maps. Using them means Google's <a href="https://maps.google.com/help/terms_maps.html">Maps terms</a> and <a href="https://policies.google.com/privacy">privacy policy</a> apply.</p>
 <h2>Your location</h2><p>If you sort by "Near me," your browser asks first. We work out distances on your device and don't store or send your location.</p>
 <h2>Price reports</h2><p>"Wrong price?" saves only the shop, the item, the price and size you typed, and the time. We briefly use your internet address to stop spam, and don't save it with the report.</p>
+${TIP?`<h2>Tips</h2><p>The tip button opens ${esc(new URL(TIP).hostname.replace(/^www\./,''))}, which handles the payment. We never see your card details, but we may see the name, email or message you leave there.</p>`:''}
 <h2>Hosting and fonts</h2><p>Vercel hosts the site. Adobe and Google supply the fonts. Like any web service, they see your internet address when a page loads.</p><p class="muted">Updated January 1, 2027.</p>`}));
  write('404.html',page({title:'Page not found | '+NAME,desc:'That page is not here.',u:'/404',noindex:true,body:`<h1>No slice here</h1><p class="lead">That page doesn't exist.</p><div class="acts"><a class="btn" href="/">Go to the map</a><a class="btn alt" href="/directory">See all shops</a></div>`}));
 
@@ -108,7 +109,7 @@ ${large.length>2&&small.length>2?`<h2>Is a bigger pizza a better deal?</h2><p>Us
  const meta=(f,u)=>{const t=fs.readFileSync(path.join(out,f),'utf8'),un=x=>x.replace(/&amp;/g,'&');return share(un(t.match(/<title>(.*?)<\/title>/)[1]),un(t.match(/name="description" content="(.*?)"/)[1]),u)};
  const row=(r,i)=>`<li><a class="row" href="${url(r.s)}" data-id="${slug(r.s.name)}"><span class="strip t${tier(r.b.c)}" aria-hidden="true"></span><span class="txt"><b>${i+1}. ${esc(r.s.name)}</b><span class="muted">${esc(r.s.hood)}</span><span>${esc(r.b.label)}, ${sizeText(r.b.size)}</span></span><span class="cost"><strong>${usd(r.b.price)}</strong><span class="unit">${ct(r.b.c)} per sq in</span></span></a></li>`;
  fill('index.html',{SHARE:meta('index.html','/')+ld({'@type':'WebSite',name:NAME,url:SITE+'/',description:'Brooklyn pizza shops ranked by price per square inch.'})+itemList('Best-value pizza in Brooklyn, by price per square inch',ranked),
-  LIST:ranked.map(row).join(''),ABOUT:`<h1>What's the best-value pizza in Brooklyn?</h1>${answer}${more}<p class="muted">Prices checked ${CHECKED}.</p>`});
+  LIST:ranked.map(row).join(''),ABOUT:`<h1>What's the best-value pizza in Brooklyn?</h1>${answer}${tipHtml('list')}${more}<p class="muted">Prices checked ${CHECKED}.</p>`});
  fill('calculator.html',{SHARE:meta('calculator.html','/calculator'),FOOT:foot,CHECKED});
  const sorted=[...SHOPS].sort((a,b)=>a.hood.localeCompare(b.hood)||a.name.localeCompare(b.name));
  fill('directory.html',{SHARE:meta('directory.html','/directory'),DIR:dirHtml(sorted),COUNT:`${SHOPS.length} shops`,FOOT:foot});

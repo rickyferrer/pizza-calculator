@@ -32,3 +32,6 @@ main{max-width:1100px;margin:auto;padding:24px 20px 60px}.bar,.fields{display:fl
 .foot{border-top:2px solid var(--ink);padding:26px 20px 40px;font-size:15px}.foot>div{max-width:1100px;margin:auto}.foot p{margin:0 0 10px}.foot a{margin-right:14px;display:inline-block;padding:5px 0}
 #about{padding:22px 16px 30px;font-size:15px}#about h2{font-size:17px;margin-bottom:8px}#about p{margin:8px 0}#about a{margin-right:12px;display:inline-block;padding:4px 0}#about p.ans a{display:inline;margin:0;padding:0}
 #about h1{font-size:20px;margin-bottom:8px}
+/* tip jar */
+.tip{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;border:2px solid var(--ink);border-radius:var(--r);background:var(--sky);padding:16px 20px;margin:20px 0}.tip p{flex:1 1 200px;margin:0!important}.foot .tip{max-width:620px;margin:0 0 22px}
+.tip a[data-tip]{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;margin:0;padding:0 22px;border:2px solid var(--ink);border-radius:99px;background:var(--card);font-weight:700;text-decoration:none}.tip a[data-tip]:hover{background:var(--butter)}
