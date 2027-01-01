@@ -46,24 +46,39 @@ function render(fit){
  const L3=mode==='pie'?['Under 10¢','10 to 14¢','Over 14¢']:['Under $3.50','$3.50 to $4','$4 and up'];
  $('legend').innerHTML=`<b>${mode==='pie'?(party()?`Pin: cost to feed ${party()}. `:'Pin: pie price. ')+'Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
  if(!rows.some(r=>r.s.id===active))active=rows[0]?.s.id||null;
- if(map&&fit&&rows.length){const b=L.latLngBounds(rows.map(r=>[r.s.lat,r.s.lng]));map.fitBounds(b.pad(.12),{maxZoom:15,animate:false})}
+ if(fit)fitAll();
  pins();mark();scrollCard()}
-/* map */
-const map=window.L&&L.map('map',{zoomControl:false}).setView(HOME,15);let layer;
-if(map){L.control.zoom({position:'topright'}).addTo(map);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
- layer=L.layerGroup().addTo(map);map.on('zoomend moveend',pins)}
+/* map: Google base map, our own pins. This key runs in the browser, so it is public by design:
+   it must stay locked to our web addresses, and to Maps JavaScript API and Places UI Kit, in Google Cloud. */
+const MAPS_KEY='AIzaSyCPzy_haEKixv7Jf0mIGbsRZDbRLCf8yPs';
+let map=null,layer=null,over=null,mapsUp;const mapsReady=new Promise(r=>mapsUp=r);
+window.gm_authFailure=()=>{$('map').innerHTML='<p class="nomap">The map isn\'t loading right now. The list still works.</p>';map=null};
+window.startMap=()=>{const G=google.maps;mapsUp();
+ map=new G.Map($('map'),{center:at(SHOPS.find(s=>s.id===shown))||{lat:HOME[0],lng:HOME[1]},zoom:15,disableDefaultUI:true,zoomControl:true,zoomControlOptions:{position:G.ControlPosition.RIGHT_TOP},
+  gestureHandling:'greedy',clickableIcons:false,styles:[{featureType:'poi.business',stylers:[{visibility:'off'}]}]});
+ layer=document.createElement('div');over=new G.OverlayView();
+ over.onAdd=()=>over.getPanes().overlayMouseTarget.append(layer);over.onRemove=()=>layer.remove();over.draw=pins;over.setMap(map);map.addListener('idle',pins)};
+const at=s=>s&&{lat:s.lat,lng:s.lng};
+function fitAll(){if(!map||!rows.length)return;const b=new google.maps.LatLngBounds();rows.forEach(r=>b.extend(at(r.s)));
+ google.maps.event.addListenerOnce(map,'bounds_changed',()=>{if(map.getZoom()>15)map.setZoom(15)});map.fitBounds(b,40)}
+// Is the shop on screen? pad widens (or, if negative, narrows) the view by that share of its size.
+function inView(s,pad){const b=map.getBounds();if(!b)return false;const n=b.getNorthEast(),w=b.getSouthWest(),y=(n.lat()-w.lat())*pad,x=(n.lng()-w.lng())*pad;
+ return s.lat<n.lat()+y&&s.lat>w.lat()-y&&s.lng<n.lng()+x&&s.lng>w.lng()-x}
 function pins(){
- if(!map)return;layer.clearLayers();const used=[];
- const view=map.getBounds().pad(.2),add=(s,html,cls,size,z,label)=>{const m=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'pin '+cls,html,iconSize:size}),zIndexOffset:z,title:label,alt:label}).addTo(layer);m.on('click',()=>pick(s.id,true))};
- rest.forEach(r=>view.contains([r.s.lat,r.s.lng])&&add(r.s,'','none',[12,12],-900,r.s.name+', no price to compare yet'));
+ const proj=map&&over.getProjection();if(!proj||!map.getBounds())return;layer.textContent='';const used=[];
+ const add=(s,p,html,cls,[w,h],z,label)=>{const m=document.createElement('button');m.className='pin '+cls;m.textContent=html;m.title=label;m.setAttribute('aria-label',label);
+  m.style.cssText=`left:${p.x-w/2}px;top:${p.y-h/2}px;width:${w}px;height:${h}px;z-index:${z+1000}`;let d=null;
+  m.onpointerdown=e=>{d=[e.clientX,e.clientY]};m.onclick=e=>{if(d&&e.detail&&Math.hypot(e.clientX-d[0],e.clientY-d[1])>8)return;pick(s.id,true)};
+  google.maps.OverlayView.preventMapHitsFrom(m);layer.append(m)};
+ const xy=s=>proj.fromLatLngToDivPixel(new google.maps.LatLng(s.lat,s.lng));
+ rest.forEach(r=>inView(r.s,.2)&&add(r.s,xy(r.s),'','none',[12,12],-900,r.s.name+', no price to compare yet'));
  [...rows].sort((a,b)=>(b.s.id===active)-(a.s.id===active)).forEach((r,i)=>{
-  if(!view.contains([r.s.lat,r.s.lng]))return;
-  const p=map.latLngToContainerPoint([r.s.lat,r.s.lng]),w=usd(r.price).length*9+20,on=r.s.id===active;
+  if(!inView(r.s,.2))return;
+  const p=xy(r.s),w=usd(r.price).length*9+20,on=r.s.id===active;
   const free=on||!used.some(q=>Math.abs(q.x-p.x)<(q.w+w)/2+2&&Math.abs(q.y-p.y)<30);if(free)used.push({x:p.x,y:p.y,w});
-  add(r.s,free?usd(r.price):'',`t${tier(r)}${r.src!=='shop'?' dash':''}${Array.isArray(r.size)?' square':''}${on?' on':''}${free?'':' dot'}`,free?[w,28]:[18,18],on?2000:free?1000-i:-i,`${r.s.name}, ${usd(r.price)}${r.c!=null?', '+ct(r.c)+' per square inch':''}`)})}
+  add(r.s,p,free?usd(r.price):'',`t${tier(r)}${r.src!=='shop'?' dash':''}${Array.isArray(r.size)?' square':''}${on?' on':''}${free?'':' dot'}`,free?[w,28]:[18,18],on?2000:free?1000-i:-i,`${r.s.name}, ${usd(r.price)}${r.c!=null?', '+ct(r.c)+' per square inch':''}`)})}
 function mark(){document.querySelectorAll('.row[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===active))}
-function show(s){if(map&&!map.getBounds().pad(-.15).contains([s.lat,s.lng]))map.setView([s.lat,s.lng],Math.max(map.getZoom(),14),{animate:false})}
+function show(s){if(map&&!inView(s,-.15)){map.setCenter(at(s));if(map.getZoom()<14)map.setZoom(14)}}
 let quiet=0;
 function scrollCard(){const i=rows.findIndex(r=>r.s.id===active),c=$('cards').children[i];if(c){quiet=Date.now()+300;$('cards').scrollLeft=c.offsetLeft-($('cards').clientWidth-c.offsetWidth)/2}}
 function pick(id,fromMap){const ranked=rows.some(r=>r.s.id===id);if(ranked)active=id;pins();mark();
@@ -72,7 +87,7 @@ function pick(id,fromMap){const ranked=rows.some(r=>r.s.id===id);if(ranked)activ
 const tel=p=>p.replace(/\D/g,'');
 function details(){
  const s=SHOPS.find(x=>'#'+x.id===location.hash),d=$('detail');
- if(!s){const was=shown;shown=null;d.hidden=true;document.body.classList.remove('open');if(was){if(map)setTimeout(()=>map.invalidateSize());document.querySelector(`#list .row[data-id="${was}"]`)?.focus({preventScroll:true})}return}
+ if(!s){const was=shown;shown=null;d.hidden=true;document.body.classList.remove('open');if(was){document.querySelector(`#list .row[data-id="${was}"]`)?.focus({preventScroll:true})}return}
  shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();
  const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
  d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="deal">${deal(s)}</div>
@@ -96,12 +111,13 @@ function form(s){const opts=[...s.pies.map(p=>`${p.label}, ${sizeText(p.size)}`)
 function wire(s){const f=$('report');f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f)),say=t=>$('sent').textContent=t,b=f.querySelector('button');
  if(!d.price&&!d.size.trim())return say('Add a price or a size.');b.disabled=true;say('Sending…');
  try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,shop:s.id})});if(!r.ok)throw 0;f.innerHTML='<p role="status"><b>Thanks.</b> We\'ll check it.</p>'}catch(x){b.disabled=false;say("That didn't send. Please try again.")}}}
-// Google facts are fetched on open and never saved, which is what Google's terms require.
+// Google's own ratings box (Places UI Kit). We only ever store the place ID; Google draws and owns the rest.
 async function live(s){
- try{const r=await fetch('/api/place?shop='+s.id);if(!r.ok||shown!==s.id)return;const g=await r.json();if(shown!==s.id)return;
-  const today=g.hours?.[(new Date().getDay()+6)%7];
-  $('google').innerHTML=`<div class="gbox">${g.status&&g.status!=='OPERATIONAL'?`<b>${g.status==='CLOSED_PERMANENTLY'?'Permanently closed':'Temporarily closed'}</b>`:''}${g.rating?`<span><b class="stars">${g.rating.toFixed(1)}</b> out of 5 · ${Number(g.count||0).toLocaleString()} ratings</span>`:''}${g.open!=null?`<span><b>${g.open?'Open now':'Closed now'}</b>${today?' · '+esc(today):''}</span>`:''}<a target="_blank" rel="noopener" href="${esc(g.url||'#')}">Google Maps</a></div>`;
-  if(!s.phone&&g.phone)$('call').innerHTML=`<a class="btn alt" href="tel:+1${tel(g.phone)}">Call ${esc(g.phone)}</a>`}catch(e){}}
+ if(!s.placeId)return;
+ try{await mapsReady;await google.maps.importLibrary('places');if(shown!==s.id)return;
+  const box=document.createElement('gmp-place-details-compact');box.setAttribute('orientation','horizontal');
+  box.innerHTML=`<gmp-place-details-place-request place="${esc(s.placeId)}"></gmp-place-details-place-request><gmp-place-content-config><gmp-place-rating></gmp-place-rating><gmp-place-open-now-status></gmp-place-open-now-status><gmp-place-price></gmp-place-price><gmp-place-attribution light-scheme-color="black"></gmp-place-attribution></gmp-place-content-config>`;
+  box.addEventListener('gmp-error',()=>box.remove());$('google').replaceChildren(box)}catch(e){}}
 /* controls */
 document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(b)pick(b.dataset.id)});
 $('list').addEventListener('mouseover',e=>{if(phone.matches)return;const b=e.target.closest('.row[data-id]');if(b&&b.dataset.id!==active&&rows.some(r=>r.s.id===b.dataset.id)){active=b.dataset.id;pins();mark()}});
@@ -113,6 +129,7 @@ $('sort').onchange=()=>{if($('sort').value!=='near'||me)return render();
  const no=()=>{$('sort').value='value';render();$('count').textContent='Location is off, so showing best value'};
  if(!navigator.geolocation)return no();$('count').textContent='Finding you…';
  navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];active=null;render();if(rows[0])show(rows[0].s)},no,{timeout:10000})};
-$('switch').onclick=()=>{const v=document.body.dataset.view==='map'?'list':'map';document.body.dataset.view=v;$('switch').textContent=v==='map'?'Show list':'Show map';if(v==='map'&&map){map.invalidateSize();pins();scrollCard()}};
+$('switch').onclick=()=>{const v=document.body.dataset.view==='map'?'list':'map';document.body.dataset.view=v;$('switch').textContent=v==='map'?'Show list':'Show map';if(v==='map'){pins();scrollCard()}};
 addEventListener('hashchange',details);
-render();active=rows.find(r=>map&&map.getBounds().contains([r.s.lat,r.s.lng]))?.s.id||active;pins();mark();scrollCard();details();
+render();active=rows.find(r=>Math.abs(r.s.lat-HOME[0])<.012&&Math.abs(r.s.lng-HOME[1])<.015)?.s.id||active;pins();mark();scrollCard();details();
+{const g=document.createElement('script');g.async=true;g.onerror=()=>gm_authFailure();g.src='https://maps.googleapis.com/maps/api/js?v=weekly&loading=async&callback=startMap'+(MAPS_KEY?'&key='+MAPS_KEY:'');document.head.append(g)}
