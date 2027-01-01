@@ -1,4 +1,4 @@
-# Pie Math Brooklyn
+# Brooklyn Pizza Index
 
 Static site plus one small Vercel function. Shop data lives in `public/data.js`; the build sharpens map pins.
 
