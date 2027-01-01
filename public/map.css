@@ -1,8 +1,8 @@
 body.app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .slim{display:flex;align-items:stretch;justify-content:space-between;background:var(--butter);border-bottom:2px solid var(--ink)}
-.slim h1{display:flex;align-items:center;gap:14px;font-weight:900;font-size:25px;letter-spacing:-.015em;text-transform:uppercase;padding-right:12px;white-space:nowrap}.slim h1 img{width:60px;height:60px;display:block}
+.slim h1 a{display:flex;align-items:center;gap:14px}.slim h1{font-weight:900;font-size:25px;letter-spacing:-.015em;text-transform:uppercase;padding-right:12px;white-space:nowrap}.slim h1 img{width:60px;height:60px;display:block}
 .slim nav{display:flex}.slim nav a{border-left:2px solid var(--ink);padding:0 24px}.slim nav a:nth-child(2){background:var(--tomato)}.slim nav a:nth-child(3){background:var(--sky)}
-.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;border-bottom:2px solid var(--ink)}.filters #count{margin:0 0 0 auto}.check{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500}.check input{width:20px;height:20px;min-height:0;accent-color:var(--ink)}select:disabled{opacity:.5}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;border-bottom:2px solid var(--ink)}.filters #count{margin:0 0 0 auto}
 .app .work{max-width:none;width:100%;margin:0;padding:0;flex:1;min-height:0;display:flex}
 #panel,#detail{width:460px;flex:none;overflow:auto;background:var(--card);border-right:2px solid var(--ink)}.open #panel{display:none}
 #list{list-style:none;margin:0;padding:0}.empty{padding:20px}
@@ -25,7 +25,7 @@ details summary{padding:18px 16px;font-weight:700;cursor:pointer}.plain{padding-
 .row:focus-visible{outline-offset:-4px}
 @media(max-width:1080px){.slim h1{font-size:19px}#panel,#detail{width:400px}}
 @media(max-width:760px){
- .slim h1{font-size:14px;gap:9px;padding-right:6px;white-space:normal;line-height:1;max-width:190px}.slim h1 img{width:48px;height:48px}.slim nav a{padding:0 11px;font-size:14px}.slim nav a[aria-current]{display:none}
+ .slim h1 a{gap:9px}.slim h1{font-size:14px;padding-right:6px;white-space:normal;line-height:1;max-width:190px}.slim h1 img{width:48px;height:48px}.slim nav a{padding:0 11px;font-size:14px}.slim nav a[aria-current]{display:none}
  .filters{padding:8px 12px;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.filters>*{flex:none}.filters #count{display:none}
  #panel,#detail{width:100%;border:0}[data-view=map] #panel,[data-view=list] #mapwrap,.open #mapwrap,.open #switch{display:none!important}
  #panel{padding-bottom:84px}
