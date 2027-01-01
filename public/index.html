@@ -6,8 +6,10 @@
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="map.css"></head><body class="app" data-view="map">
 <header class="slim"><h1>Pie Math <span>Brooklyn</span></h1><nav><a href="/" aria-current="page">Map</a><a href="/calculator.html">Calculator</a><a href="/directory.html">Directory</a></nav></header>
 <div class="filters"><div class="seg" role="group" aria-label="View"><button data-mode="pie" aria-pressed="true">By pie</button><button data-mode="slice" aria-pressed="false">By slice</button></div>
+<select id="people" aria-label="How many people are you feeding?"><option value="0">Feeding: any</option><option value="1">Feeding 1</option><option value="2">Feeding 2</option><option value="3">Feeding 3</option><option value="4">Feeding 4</option><option value="5">Feeding 5</option><option value="6">Feeding 6</option><option value="8">Feeding 8</option><option value="10">Feeding 10</option><option value="12">Feeding 12</option><option value="15">Feeding 15</option><option value="20">Feeding 20</option></select>
 <select id="sort" aria-label="Sort by"><option value="value">Best value</option><option value="price">Lowest price</option><option value="near">Near me</option></select>
 <select id="style" aria-label="Style"></select><select id="hood" aria-label="Neighborhood"></select>
+<label class="check" id="pickwrap" hidden><input type="checkbox" id="picks"> Worth it picks</label>
 <label class="check"><input type="checkbox" id="shoponly"> Shop-menu prices only</label><p id="count" class="muted" aria-live="polite"></p></div>
 <main class="work"><section id="panel" aria-label="Shops"><ol id="list"></ol></section>
 <section id="detail" aria-label="Shop details" hidden></section>

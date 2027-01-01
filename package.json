@@ -1,1 +1,10 @@
-{"name":"pie-math-brooklyn","private":true,"scripts":{"build":"node build.js"}}
+{
+ "name": "pie-math-brooklyn",
+ "private": true,
+ "scripts": {
+  "build": "node build.js"
+ },
+ "dependencies": {
+  "@vercel/blob": "^3.0.1"
+ }
+}

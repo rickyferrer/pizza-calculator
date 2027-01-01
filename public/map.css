@@ -33,3 +33,6 @@ details summary{padding:16px 18px;font-weight:700;cursor:pointer}.plain{padding-
  #switch{display:block;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:900;height:48px;padding:0 24px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700}
  .leaflet-bottom{bottom:0}
 }
+.pick{display:inline-block;background:#22160f;color:#ffd56a;font:700 12px "DM Sans",sans-serif;padding:2px 8px;border-radius:99px;vertical-align:2px}
+.fix{margin-top:16px;border-top:1px solid #dccdb6}.fix summary{padding:14px 0}.fix form{display:flex;flex-direction:column;gap:10px}.fix label{display:flex;flex-direction:column;gap:4px;font-size:14px}.fix input,.fix select{min-height:44px;box-sizing:border-box}.fix .btn{cursor:pointer}.hp{position:absolute;left:-9999px}
+select:disabled{opacity:.5}
