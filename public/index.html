@@ -2,9 +2,10 @@
 <title>Brooklyn Pizza Index: the most pizza for your money</title>
 <meta name="description" content="Compare Brooklyn pizza by total price and price per square inch, by pie or by slice.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="map.css"></head><body class="app" data-view="map">
-<header class="slim"><h1>Brooklyn <span>Pizza Index</span></h1><nav><a href="/" aria-current="page">Map</a><a href="/calculator.html">Calculator</a><a href="/directory.html">Directory</a></nav></header>
+<header class="slim"><h1><img src="/icon.svg" alt="">Brooklyn Pizza Index</h1><nav><a href="/" aria-current="page">Map</a><a href="/calculator.html">Calculator</a><a href="/directory.html">Directory</a></nav></header>
 <div class="filters"><div class="seg" role="group" aria-label="View"><button data-mode="pie" aria-pressed="true">By pie</button><button data-mode="slice" aria-pressed="false">By slice</button></div>
 <select id="people" aria-label="How many people are you feeding?"><option value="0">Feeding: any</option><option value="1">Feeding 1</option><option value="2">Feeding 2</option><option value="3">Feeding 3</option><option value="4">Feeding 4</option><option value="5">Feeding 5</option><option value="6">Feeding 6</option><option value="8">Feeding 8</option><option value="10">Feeding 10</option><option value="12">Feeding 12</option><option value="15">Feeding 15</option><option value="20">Feeding 20</option></select>
 <select id="sort" aria-label="Sort by"><option value="value">Best value</option><option value="price">Lowest price</option><option value="near">Near me</option></select>

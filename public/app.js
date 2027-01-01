@@ -20,9 +20,15 @@ function row(s){
  const r=s.pies.find(p=>!Array.isArray(p.size));
  return{s,mi,price:sl.price,c:r?cents(sl.price,area(r.size)/8):null,size:null,src:sl.src,line:r?`Plain slice, if 1/8 of the ${r.size}-inch pie`:'Plain slice, size unknown'}}
 const tier=r=>mode==='pie'?(r.c<10?0:r.c<14?1:2):(r.price<3.5?0:r.price<4?1:2);
-const pic=(size,k)=>{const q=Array.isArray(size),w=size?(q?size[1]:size)*k:0,h=size?(q?size[0]:size)*k:0;return size?`<span class="pie${q?' sq':''}" style="width:${w}px;height:${h}px"></span>`:'<span class="wedge"></span>'};
-const unit=r=>r.c==null?'':`<span class="unit t${mode==='pie'?tier(r):3}">${ct(r.c)} per sq in</span>`;
-const body=(r,i)=>`<span class="pic" aria-hidden="true">${pic(r.size,2.5)}</span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}${r.src!=='shop'?`<span class="muted tiny">${SRC[r.src]}</span>`:''}</span>`;
+// Flat drawing of the pie, to scale. Cut lines take the tile color behind it.
+const pic=(size,k)=>{
+ if(!size)return'<svg width="62" height="66" viewBox="0 0 62 66"><path stroke="none" d="M31 66 0 13Q31-9 62 13Z"/></svg>';
+ const q=Array.isArray(size),w=(q?size[1]:size)*k,h=(q?size[0]:size)*k,d=w/2;let cuts='';
+ if(q)cuts=[1,2,3].map(n=>`M${w*n/4} 0V${h}`).join('')+`M0 ${h/2}H${w}`;
+ else for(let a=0;a<4;a++){const x=Math.cos(a*Math.PI/4)*d,y=Math.sin(a*Math.PI/4)*d;cuts+=`M${(d-x).toFixed(1)} ${(d-y).toFixed(1)}L${(d+x).toFixed(1)} ${(d+y).toFixed(1)}`}
+ return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${q?`<rect stroke="none" width="${w}" height="${h}"/>`:`<circle stroke="none" cx="${d}" cy="${d}" r="${d}"/>`}<path fill="none" d="${cuts}"/></svg>`};
+const unit=r=>r.c==null?'':`<span class="unit">${ct(r.c)} per sq in</span>`;
+const body=(r,i)=>`<span class="pic t${tier(r)}" aria-hidden="true">${pic(r.size,3.9)}</span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}${r.src!=='shop'?`<span class="muted tiny">${SRC[r.src]}</span>`:''}</span>`;
 function compute(){
  const by={value:(a,b)=>mode==='pie'?a.c-b.c:a.price-b.price,price:(a,b)=>a.price-b.price,near:(a,b)=>(a.mi??0)-(b.mi??0)}[$('sort').value];
  const all=SHOPS.filter(s=>(!$('style').value||s.styles.includes($('style').value))&&(!$('hood').value||s.hood===$('hood').value)&&(!$('picks').checked||s.pick)).map(row);
@@ -53,9 +59,9 @@ function pins(){
  rest.forEach(r=>view.contains([r.s.lat,r.s.lng])&&add(r.s,'','none',[12,12],-900,r.s.name+', no price to compare yet'));
  [...rows].sort((a,b)=>(b.s.id===active)-(a.s.id===active)).forEach((r,i)=>{
   if(!view.contains([r.s.lat,r.s.lng]))return;
-  const p=map.latLngToContainerPoint([r.s.lat,r.s.lng]),w=usd(r.price).length*8+20,on=r.s.id===active;
+  const p=map.latLngToContainerPoint([r.s.lat,r.s.lng]),w=usd(r.price).length*9+20,on=r.s.id===active;
   const free=on||!used.some(q=>Math.abs(q.x-p.x)<(q.w+w)/2+2&&Math.abs(q.y-p.y)<30);if(free)used.push({x:p.x,y:p.y,w});
-  add(r.s,free?usd(r.price):'',`t${tier(r)}${r.src!=='shop'?' dash':''}${on?' on':''}${free?'':' dot'}`,free?[w,28]:[18,18],on?2000:free?1000-i:-i,`${r.s.name}, ${usd(r.price)}${r.c!=null?', '+ct(r.c)+' per square inch':''}`)})}
+  add(r.s,free?usd(r.price):'',`t${tier(r)}${r.src!=='shop'?' dash':''}${Array.isArray(r.size)?' square':''}${on?' on':''}${free?'':' dot'}`,free?[w,28]:[18,18],on?2000:free?1000-i:-i,`${r.s.name}, ${usd(r.price)}${r.c!=null?', '+ct(r.c)+' per square inch':''}`)})}
 function mark(){document.querySelectorAll('.row[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===active))}
 function show(s){if(map&&!map.getBounds().pad(-.15).contains([s.lat,s.lng]))map.setView([s.lat,s.lng],Math.max(map.getZoom(),14),{animate:false})}
 let quiet=0;
@@ -70,14 +76,14 @@ function details(){
  shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();
  const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
  d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="deal">${deal(s)}</div>
- ${b?`<div class="hero">${pic(b.size,4.4)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p>`}
- ${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
+ ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,7.4)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
+ <div class="in">${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
  ${s.slice?`<p>Plain slice: <b>${usd(s.slice.price)}</b>${s.slice.src!=='shop'?' (third party)':''}</p>`:''}
  <div id="google" aria-live="polite"></div>
  <div class="acts">${(s.order||[]).map(([n,u],i)=>`<a class="btn${i?' alt':''}" target="_blank" rel="noopener" href="${esc(u)}">${n.startsWith('Shop')?'Order from the shop':'Order on '+esc(n)}</a>`).join('')}<span id="call">${s.phone?`<a class="btn alt" href="tel:+1${tel(s.phone)}">Call ${esc(s.phone)}</a>`:''}</span></div>
  ${s.order?'':'<p class="muted">No online ordering link on file.</p>'}
  <h3>Where</h3><p>${esc(s.address)}, Brooklyn<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">Directions</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google reviews</a></p>
- <p class="muted">${b&&b.src!=='shop'?`Price source: ${SRC[b.src].toLowerCase()}. Check before you go. `:''}${s.note?esc(s.note)+' ':''}${s.url?`<a target="_blank" rel="noopener" href="${esc(s.url)}">Price source</a>`:''}</p>${form(s)}`;wire(s);
+ <p class="muted">${b&&b.src!=='shop'?`Price source: ${SRC[b.src].toLowerCase()}. Check before you go. `:''}${s.note?esc(s.note)+' ':''}${s.url?`<a target="_blank" rel="noopener" href="${esc(s.url)}">Price source</a>`:''}</p>${form(s)}</div>`;wire(s);
  d.hidden=false;d.scrollTop=0;document.body.classList.add('open');$('close').onclick=()=>{history.replaceState(null,'',location.pathname);details()};d.querySelector('h2').focus({preventScroll:true});live(s)}
 function deal(s){const r=party()?row(s):null;return r&&r.price!=null?`<p class="note">To feed ${party()}: <b>${r.q} × ${esc(r.line.replace(/^\d+ × /,'').split(',')[0])}</b>, <b>${usd(r.price)}</b> <span class="muted tiny">at 110 sq in a person</span></p>`:''}
 function form(s){const opts=[...s.pies.map(p=>`${p.label}, ${sizeText(p.size)}`),...(s.pies.length?[]:['Large plain pie']),'Plain slice','Something else'];
