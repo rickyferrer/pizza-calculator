@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pizza calculator | Pie Math Brooklyn</title>
+<meta name="description" content="Compare Brooklyn pizza by price per square inch, by pie or by slice.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Pie Math<span>Brooklyn</span></h1><p>How much pizza do you need, and is yours a good deal?</p><nav><a href="/">Map</a><a href="/calculator.html" aria-current="page">Calculator</a><a href="/directory.html">Directory</a></nav></header>
+<main>
+<section class="card"><h2>Pizza night calculator</h2><div class="fields">
+<label>People<input id="people" type="number" min="1" max="50" value="2"></label>
+<label>Style<select id="style"></select></label>
+<label>Neighborhood<select id="hood"></select></label>
+<label>Appetite<select id="appetite"><option value="75">Light</option><option value="110" selected>Normal</option><option value="150">Hungry</option></select></label></div>
+<p class="muted">Appetites are our rule of thumb: 75, 110 or 150 square inches a person.</p><div id="plan"></div></section>
+<section class="card"><h2>Check your own pie</h2><div class="fields">
+<label>Shape<select id="shape"><option value="round">Round</option><option value="rect">Rectangle</option><option value="slice">Single slice</option></select></label>
+<label><span id="la">Diameter (in)</span><input id="a" type="number" min="1" step="0.5" value="18"></label>
+<label id="bw" hidden><span id="lb">Width (in)</span><input id="b" type="number" min="1" step="0.5" value="12"></label>
+<label>Price ($)<input id="price" type="number" min="0" step="0.25" value="28"></label></div><p id="yours" class="big"></p></section>
+<section class="card" id="method"><h2>How we do the math</h2><p>Round area is π × (diameter ÷ 2)². Value is cents per square inch, so lower is better. Only pies with both a price and a stated size are ranked. Thickness and toppings are not counted, which flatters thin pies. Prices leave out tax, tip and fees.</p>
+<p><b>Shop</b> means the shop's own menu or ordering page. <b>Third party</b> means a delivery app or outside listing: check before you go. <b>Estimate</b> means an approximate size. Data gathered <span id="checked"></span>. Shop phone numbers and order links come from the shops and their listings. Some map pins are approximate. Many Heights-area figures come from the <a href="https://www.bkheightsdispatch.com/posts/brooklyn-heights-pizza-index">Brooklyn Heights Pizza Index</a>.</p></section>
+</main>
+<script src="data.js"></script><script src="calc.js"></script><script src="calculator.js"></script></body></html>

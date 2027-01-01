@@ -1,15 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brooklyn pizza directory | Pie Math Brooklyn</title><meta name="description" content="A directory of Brooklyn pizza shops by neighborhood and style.">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
-<header><h1>Pie Math<span>Brooklyn</span></h1><p>The directory.</p><nav><a href="/">Map and calculator</a><a href="/directory.html" aria-current="page">Directory</a></nav></header>
+<header><h1>Pie Math<span>Brooklyn</span></h1><p>The directory.</p><nav><a href="/">Map</a><a href="/calculator.html">Calculator</a><a href="/directory.html" aria-current="page">Directory</a></nav></header>
 <main><div class="bar"><input id="q" type="search" placeholder="Search name or street" aria-label="Search"><select id="style" aria-label="Style"></select></div>
 <p id="count" class="muted"></p><div id="dir"></div></main>
-<script src="data.js"></script><script>
+<script src="data.js"></script><script src="calc.js"></script><script>
 const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('style').innerHTML='<option value="">All styles</option>'+[...new Set(SHOPS.flatMap(s=>s.styles))].sort().map(v=>`<option>${v}</option>`).join('');
 function render(){const q=$('q').value.trim().toLowerCase(),st=$('style').value;
  const list=SHOPS.filter(s=>(!st||s.styles.includes(st))&&(s.name+' '+s.address+' '+s.hood).toLowerCase().includes(q)).sort((a,b)=>a.hood.localeCompare(b.hood)||a.name.localeCompare(b.name));
  $('count').textContent=`${list.length} shops`;
- $('dir').innerHTML=[...new Set(list.map(s=>s.hood))].map(h=>`<h2>${esc(h)}</h2><ul class="grid">`+list.filter(s=>s.hood===h).map(s=>`<li><b>${esc(s.name)}</b><div class="muted">${esc(s.address)}</div><div>${s.styles.map(x=>`<span class="tag">${x}</span>`).join(' ')}</div>${s.priceText?`<div>${esc(s.priceText)}</div>`:''}<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' '+s.address+' Brooklyn NY')}">Google reviews and directions</a></li>`).join('')+'</ul>').join('')||'<p>No matches.</p>'}
+ $('dir').innerHTML=[...new Set(list.map(s=>s.hood))].map(h=>`<h2>${esc(h)}</h2><ul class="grid">`+list.filter(s=>s.hood===h).map(s=>`<li><b><a href="/#${slug(s.name)}">${esc(s.name)}</a></b><div class="muted">${esc(s.address)}</div><div>${s.styles.map(x=>`<span class="tag">${x}</span>`).join(' ')}</div>${s.priceText?`<div>${esc(s.priceText)}</div>`:''}<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' '+s.address+' Brooklyn NY')}">Google reviews and directions</a></li>`).join('')+'</ul>').join('')||'<p>No matches.</p>'}
 $('q').oninput=$('style').onchange=render;render();
 </script></body></html>
