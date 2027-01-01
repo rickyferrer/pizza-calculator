@@ -27,7 +27,7 @@ const pic=(size,k)=>{
  const q=Array.isArray(size),w=(q?size[1]:size)*k,h=(q?size[0]:size)*k,d=w/2;let cuts='';
  if(q)cuts=[1,2,3].map(n=>`M${w*n/4} 0V${h}`).join('')+`M0 ${h/2}H${w}`;
  else for(let a=0;a<4;a++){const x=Math.cos(a*Math.PI/4)*d,y=Math.sin(a*Math.PI/4)*d;cuts+=`M${(d-x).toFixed(1)} ${(d-y).toFixed(1)}L${(d+x).toFixed(1)} ${(d+y).toFixed(1)}`}
- return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${q?`<rect stroke="none" width="${w}" height="${h}"/>`:`<circle stroke="none" cx="${d}" cy="${d}" r="${d}"/>`}<path fill="none" d="${cuts}"/></svg>`};
+ return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${q?`<rect stroke="none" width="${w}" height="${h}" rx="${h*.09}"/>`:`<circle stroke="none" cx="${d}" cy="${d}" r="${d}"/>`}<path fill="none" d="${cuts}"/></svg>`};
 const unit=r=>r.c==null?'':`<span class="unit">${ct(r.c)} per sq in</span>`;
 const body=(r,i)=>`<span class="pic t${tier(r)}" aria-hidden="true">${pic(r.size,3.9)}</span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}${r.src!=='shop'?`<span class="muted tiny">${SRC[r.src]}</span>`:''}</span>`;
 function compute(){
@@ -92,7 +92,7 @@ function details(){
  shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();
  const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
  d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="google" aria-live="polite"></div><div id="deal">${deal(s)}</div>
- ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,7.4)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
+ ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,5.6)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
  <div class="in">${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
  ${s.slice?`<p>Plain slice: <b>${usd(s.slice.price)}</b>${s.slice.src!=='shop'?' (third party)':''}</p>`:''}
  <div class="acts">${(s.order||[]).map(([n,u],i)=>`<a class="btn${i?' alt':''}" target="_blank" rel="noopener" href="${esc(u)}">${n.startsWith('Shop')?'Order from the shop':'Order on '+esc(n)}</a>`).join('')}<span id="call">${s.phone?`<a class="btn alt" href="tel:+1${tel(s.phone)}">Call ${esc(s.phone)}</a>`:''}</span></div>
