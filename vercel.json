@@ -1,3 +1,4 @@
 {"outputDirectory":"dist","buildCommand":"npm run build","cleanUrls":true,"trailingSlash":false,
-"redirects":[{"source":"/:path*","has":[{"type":"host","value":"pizza-calculator-topaz.vercel.app"}],"destination":"https://bkpizzaindex.com/:path*","permanent":true}],
+"redirects":[{"source":"/:path*","has":[{"type":"host","value":"pizza-calculator-topaz.vercel.app"}],"destination":"https://bkpizzaindex.com/:path*","permanent":true},
+{"source":"/shops/ferdinandos","destination":"/neighborhoods/carroll-gardens","permanent":true}],
 "functions":{"api/*.js":{"includeFiles":"public/data.js"}}}
