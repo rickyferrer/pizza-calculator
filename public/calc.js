@@ -16,7 +16,7 @@ const best=s=>s.pies.map(p=>({...p,sq:area(p.size),c:cents(p.price,area(p.size))
 // Directory markup, used by the build (so the prices are in the page itself) and again when someone filters.
 const dirHtml=list=>[...new Set(list.map(s=>s.hood))].map(h=>`<h2 id="${slug(h)}">${esc(h)}</h2><ul class="grid">`+list.filter(s=>s.hood===h).map(s=>{const b=best(s);return`<li><b><a href="/shops/${slug(s.name)}">${esc(s.name)}</a></b><div class="muted">${esc(s.address)}</div><div>${s.styles.map(x=>`<span class="tag">${esc(x)}</span>`).join(' ')}</div>${b?`<div><strong>${usd(b.price)}</strong> ${esc(b.label)}, ${sizeText(b.size)} · ${ct(b.c)} per sq in</div>`:s.priceText?`<div>${esc(s.priceText)}</div>`:''}${s.slice?`<div><strong>${usd(s.slice.price)}</strong> plain slice</div>`:''}</li>`}).join('')+'</ul>').join('')||'<p>No matches.</p>';
 // Tip jar. Paste the public tip page address here (for example https://ko-fi.com/yourname). While it's empty, no tip button shows anywhere.
-const TIP='';
+const TIP='https://buy.stripe.com/cNi6oB3gw6eNaaEa6GeIw00';
 const tipHtml=(where,u=TIP)=>u?`<div class="tip"><p><b>Did this save you a few bucks?</b> Brooklyn Pizza Index is a one-person project.</p><a class="btn" href="${esc(u)}" target="_blank" rel="noopener" data-tip="${where}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 19 1.5 5.5Q10 0 18.5 5.5Z"/></svg>Buy me a slice</a></div>`:'';
 // No pie size and no slice price: nothing to rank, so we ask visitors instead.
 const unpriced=s=>!s.pies.length&&!s.slice;
