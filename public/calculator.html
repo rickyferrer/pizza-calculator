@@ -1,14 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pizza calculator | Brooklyn Pizza Index</title>
-<meta name="description" content="Compare Brooklyn pizza by price per square inch, by pie or by slice.">
-<link rel="canonical" href="https://bkpizzaindex.com/calculator.html">
+<title>Pizza Calculator: How Much to Order, Price per Square Inch</title>
+<meta name="description" content="How many pizzas for your group, and is your pie a good deal? Work out price per square inch and compare it with Brooklyn pizza shops.">
+<link rel="canonical" href="https://bkpizzaindex.com/calculator">
 <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://use.typekit.net/ajk5kmr.css">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
-<header class="poster"><h1><a href="/"><span>Brooklyn </span><span>Pizza </span><span>Index</span></a></h1><nav><a href="/">Map</a><a href="/calculator.html" aria-current="page">Calculator</a><a href="/directory.html">Directory</a></nav></header>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"><!--SHARE-->
+<link rel="stylesheet" href="/style.css"><script src="/ga.js" async></script></head><body>
+<header class="poster"><div class="brand"><a href="/"><span>Brooklyn </span><span>Pizza </span><span>Index</span></a></div><nav><a href="/">Map</a><a href="/calculator" aria-current="page">Calculator</a><a href="/directory">Directory</a></nav></header>
 <main>
-<section class="card"><h2>Pizza night calculator</h2><div class="fields">
+<section class="card"><h1>Pizza night calculator</h1><div class="fields">
 <label>People<input id="people" type="number" min="1" max="50" value="2"></label>
 <label>Style<select id="style"></select></label>
 <label>Neighborhood<select id="hood"></select></label>
@@ -20,6 +21,6 @@
 <label id="bw" hidden><span id="lb">Width (in)</span><input id="b" type="number" min="1" step="0.5" value="12"></label>
 <label>Price ($)<input id="price" type="number" min="0" step="0.25" value="28"></label></div><p id="yours" class="big"></p></section>
 <section class="card" id="method"><h2>How we do the math</h2><p>Round area is π × (diameter ÷ 2)². Value is cents per square inch, so lower is better. Only pies with both a price and a stated size are ranked. Thickness and toppings are not counted, which flatters thin pies. Prices leave out tax, tip and fees.</p>
-<p>Prices come from shop menus where we can get them. Others come from delivery apps or outside listings: those have a dashed outline on the map, and the shop's page says so. Check before you go. Data gathered <span id="checked"></span>. Shop phone numbers and order links come from the shops and their listings. Some map pins are approximate. Many Heights-area figures come from the <a href="https://www.bkheightsdispatch.com/posts/brooklyn-heights-pizza-index">Brooklyn Heights Pizza Index</a>.</p></section>
-</main>
-<script src="data.js"></script><script src="calc.js"></script><script src="calculator.js"></script></body></html>
+<p>Prices come from shop menus where we can get them. Others come from delivery apps or outside listings: those have a dashed outline on the map, and the shop's page says so. Check before you go. Data gathered <span id="checked"><!--CHECKED--></span>. Shop phone numbers and order links come from the shops and their listings. Some map pins are approximate. Many Heights-area figures come from the <a href="https://www.bkheightsdispatch.com/posts/brooklyn-heights-pizza-index">Brooklyn Heights Pizza Index</a>.</p></section>
+</main><!--FOOT-->
+<script src="/data.js"></script><script src="/calc.js"></script><script src="/calculator.js"></script></body></html>

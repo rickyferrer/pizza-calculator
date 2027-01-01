@@ -1,6 +1,5 @@
-const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
 const SRC={shop:'Shop menu',third:'Third party',estimate:'Estimate'},HOME=[40.6965,-73.9935],phone=matchMedia('(max-width:760px)');
-const usd=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2)),ct=n=>n.toFixed(1)+'¢';
 $('legend').open=!phone.matches;
 let mode='pie',active=null,me=null,rows=[],shown=null;
 for(const s of SHOPS)s.id=slug(s.name);
@@ -21,12 +20,6 @@ function row(s){
  const r=s.pies.find(p=>!Array.isArray(p.size));
  return{s,mi,price:sl.price,c:r?cents(sl.price,area(r.size)/8):null,size:null,src:sl.src,line:r?`If 1/8 of ${[11,18].includes(r.size)?'an':'a'} ${r.size}-inch pie`:'Size unknown'}}
 const tier=r=>mode==='pie'?(r.c<10?0:r.c<14?1:2):(r.price<3.5?0:r.price<4?1:2);
-// Flat drawing of the pie, to scale. Cut lines take the tile color behind it.
-const pic=(size,k)=>{
- const q=Array.isArray(size),w=(q?size[1]:size)*k,h=(q?size[0]:size)*k,d=w/2;let cuts='';
- if(q)cuts=[1,2,3].map(n=>`M${w*n/4} 0V${h}`).join('')+`M0 ${h/2}H${w}`;
- else for(let a=0;a<4;a++){const x=Math.cos(a*Math.PI/4)*d,y=Math.sin(a*Math.PI/4)*d;cuts+=`M${(d-x).toFixed(1)} ${(d-y).toFixed(1)}L${(d+x).toFixed(1)} ${(d+y).toFixed(1)}`}
- return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${q?`<rect stroke="none" width="${w}" height="${h}" rx="${h*.09}"/>`:`<circle stroke="none" cx="${d}" cy="${d}" r="${d}"/>`}<path fill="none" d="${cuts}"/></svg>`};
 const unit=r=>r.c==null?'':`<span class="unit">${ct(r.c)} per sq in</span>`;
 const body=(r,i)=>`<span class="strip t${tier(r)}" aria-hidden="true"></span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}</span>`;
 function compute(){
@@ -40,8 +33,8 @@ function render(fit){
  $('people').disabled=mode!=='pie';
  if(shown&&$('deal'))$('deal').innerHTML=deal(SHOPS.find(s=>s.id===shown));
  $('count').textContent=party()?`Cheapest order for ${party()}`:`${rows.length} of ${rows.length+rest.length} shops priced`;
- $('list').innerHTML=rows.map((r,i)=>`<li><button class="row" data-id="${r.s.id}">${body(r,i)}</button></li>`).join('')+
-  (rest.length?`<li><details${rows.length?'':' open'}><summary>${rest.length} more ${rest.length===1?'shop':'shops'} we can't compare yet</summary>${rest.map(r=>`<button class="row plain" data-id="${r.s.id}"><span class="txt"><b>${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}</span>${mode==='pie'&&r.s.priceText?`<span>${esc(r.s.priceText)}</span>`:''}</span></button>`).join('')}</details></li>`:'')||'<li class="empty">Nothing matches. Loosen a filter.</li>';
+ $('list').innerHTML=rows.map((r,i)=>`<li><a class="row" href="/shops/${r.s.id}" data-id="${r.s.id}">${body(r,i)}</a></li>`).join('')+
+  (rest.length?`<li><details${rows.length?'':' open'}><summary>${rest.length} more ${rest.length===1?'shop':'shops'} we can't compare yet</summary>${rest.map(r=>`<a class="row plain" href="/shops/${r.s.id}" data-id="${r.s.id}"><span class="txt"><b>${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}</span>${mode==='pie'&&r.s.priceText?`<span>${esc(r.s.priceText)}</span>`:''}</span></a>`).join('')}</details></li>`:'')||'<li class="empty">Nothing matches. Loosen a filter.</li>';
  $('cards').innerHTML=rows.map((r,i)=>`<button class="row card2" data-id="${r.s.id}">${body(r,i)}</button>`).join('');
  const L3=mode==='pie'?['Under 10¢','10 to 14¢','Over 14¢']:['Under $3.50','$3.50 to $4','$4 and up'];
  $('keys').innerHTML=`<b>${mode==='pie'?(party()?`Pin: cost to feed ${party()}. `:'Pin: pie price. ')+'Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
@@ -88,7 +81,7 @@ const tel=p=>p.replace(/\D/g,'');
 function details(){
  const s=SHOPS.find(x=>'#'+x.id===location.hash),d=$('detail');
  if(!s){const was=shown;shown=null;d.hidden=true;document.body.classList.remove('open');if(was){document.querySelector(`#list .row[data-id="${was}"]`)?.focus({preventScroll:true})}return}
- shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();
+ shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();window.track&&track('view_shop',{shop:s.id});
  const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
  d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="google" aria-live="polite"></div><div id="deal">${deal(s)}</div>
  ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,5.6)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
@@ -96,7 +89,7 @@ function details(){
  ${s.slice?`<p>Plain slice: <b>${usd(s.slice.price)}</b>${s.slice.src!=='shop'?' (third party)':''}</p>`:''}
  <div class="acts">${(s.order||[]).map(([n,u],i)=>`<a class="btn${i?' alt':''}" target="_blank" rel="noopener" href="${esc(u)}">${n.startsWith('Shop')?'Order from the shop':'Order on '+esc(n)}</a>`).join('')}<span id="call">${s.phone?`<a class="btn alt" href="tel:+1${tel(s.phone)}">Call ${esc(s.phone)}</a>`:''}</span></div>
  ${s.order?'':'<p class="muted">No online ordering link on file.</p>'}
- <h3>Where</h3><p>${esc(s.address)}, Brooklyn<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">Directions</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google reviews</a></p>
+ <h3>Where</h3><p>${esc(s.address)}, Brooklyn<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">Directions</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google reviews</a> · <a href="/shops/${s.id}">Page to share</a></p>
  <p class="muted">${b&&b.src!=='shop'?`Price source: ${SRC[b.src].toLowerCase()}. Check before you go. `:''}${s.note?esc(s.note)+' ':''}${s.url?`<a target="_blank" rel="noopener" href="${esc(s.url)}">Price source</a>`:''}</p>${form(s)}</div>`;wire(s);
  d.hidden=false;d.scrollTop=0;document.body.classList.add('open');$('close').onclick=()=>{history.replaceState(null,'',location.pathname);details()};d.querySelector('h2').focus({preventScroll:true});live(s)}
 function deal(s){const r=party()?row(s):null;return r&&r.price!=null?`<p class="note">To feed ${party()}: <b>${r.q} × ${esc(r.line.replace(/^\d+ × /,'').split(',')[0])}</b>, <b>${usd(r.price)}</b> <span class="muted tiny">at 110 sq in a person</span></p>`:''}
@@ -109,7 +102,7 @@ function form(s){const opts=[...s.pies.map(p=>`${p.label}, ${sizeText(p.size)}`)
  <button class="btn alt">Send</button><p id="sent" role="status"></p></form></details>`}
 function wire(s){const f=$('report');f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f)),say=t=>$('sent').textContent=t,b=f.querySelector('button');
  if(!d.price&&!d.size.trim())return say('Add a price or a size.');b.disabled=true;say('Sending…');
- try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,shop:s.id})});if(!r.ok)throw 0;f.innerHTML='<p role="status"><b>Thanks.</b> We\'ll check it.</p>'}catch(x){b.disabled=false;say("That didn't send. Please try again.")}}}
+ try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,shop:s.id})});if(!r.ok)throw 0;window.track&&track('price_report',{shop:s.id});f.innerHTML='<p role="status"><b>Thanks.</b> We\'ll check it.</p>'}catch(x){b.disabled=false;say("That didn't send. Please try again.")}}}
 // Google's own ratings box (Places UI Kit). We only ever store the place ID; Google draws and owns the rest.
 async function live(s){
  if(!s.placeId)return;
@@ -118,7 +111,7 @@ async function live(s){
   box.innerHTML=`<gmp-place-details-place-request place="${esc(s.placeId)}"></gmp-place-details-place-request><gmp-place-content-config><gmp-place-rating></gmp-place-rating><gmp-place-open-now-status></gmp-place-open-now-status><gmp-place-attribution light-scheme-color="black"></gmp-place-attribution></gmp-place-content-config>`;
   box.addEventListener('gmp-error',()=>box.remove());$('google').replaceChildren(box)}catch(e){}}
 /* controls */
-document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(b)pick(b.dataset.id)});
+document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(!b||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();pick(b.dataset.id)});
 $('list').addEventListener('mouseover',e=>{if(phone.matches)return;const b=e.target.closest('.row[data-id]');if(b&&b.dataset.id!==active&&rows.some(r=>r.s.id===b.dataset.id)){active=b.dataset.id;pins();mark()}});
 $('cards').addEventListener('scroll',()=>{if(Date.now()<quiet||!$('cards').clientWidth)return;clearTimeout(scrollCard.t);scrollCard.t=setTimeout(()=>{const c=$('cards');if(!c.clientWidth)return;const mid=c.scrollLeft+c.clientWidth/2,i=[...c.children].findIndex(x=>x.offsetLeft+x.offsetWidth+6>mid),r=rows[i];if(r&&r.s.id!==active){active=r.s.id;show(r.s);pins();mark()}},90)});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));render(true)});
