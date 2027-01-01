@@ -8,3 +8,7 @@ Static site plus one small Vercel function. Shop data lives in `public/data.js`;
 - `api/report.js`: "Wrong price?" reports, saved to the private Blob store `pizza-price-reports`. Nothing changes on the site until someone edits `public/data.js`.
 
 To mark a favorite, add `"pick":"One line on why"` to a shop in `public/data.js`. The "Worth it picks" filter appears once there is at least one.
+
+## Pages and search
+
+`npm run build` copies `public/` to `dist/` and runs `pages.js`, which writes one page per shop (`/shops/table-87`), one per neighborhood with two or more shops, `/best-value-pizza-brooklyn`, `/privacy`, `sitemap.xml` and `robots.txt`, all from `public/data.js`. Update `window.CHECKED` in that file whenever you recheck prices. Shops with no price at all get a page marked noindex until they have one. `public/ga.js` loads Google Analytics on bkpizzaindex.com only.
