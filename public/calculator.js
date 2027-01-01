@@ -1,5 +1,4 @@
 const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SRC={shop:'Shop',third:'Third party',estimate:'Estimate'},tag=s=>`<span class="tag ${s}">${SRC[s]}</span>`;
 for(const [id,all,vals] of [['style','All styles',SHOPS.flatMap(s=>s.styles)],['hood','All of Brooklyn',SHOPS.map(s=>s.hood)]])
  $(id).innerHTML=`<option value="">${all}</option>`+[...new Set(vals)].sort().map(v=>`<option>${esc(v)}</option>`).join('');
 $('checked').textContent=CHECKED;
@@ -9,7 +8,7 @@ function plan(){
  const need=Math.max(1,+$('people').value||1)*+$('appetite').value;
  const o=shops().flatMap(s=>pies(s).map(p=>{const q=Math.ceil(need/p.sq);return{s,p,q,total:q*p.price}})).sort((a,b)=>a.total-b.total);
  const seen=new Set(),top=o.filter(x=>!seen.has(x.s.name)&&seen.add(x.s.name)).slice(0,3);
- $('plan').innerHTML=top.length?'<ol>'+top.map(x=>`<li><b>${esc(x.s.name)}</b>: ${x.q} × ${esc(x.p.label)} (${sizeText(x.p.size)}), <b>$${x.total.toFixed(2)}</b> ${tag(x.p.src)}</li>`).join('')+'</ol>':'<p>No measured pies match these filters yet.</p>'}
+ $('plan').innerHTML=top.length?'<ol>'+top.map(x=>`<li><b>${esc(x.s.name)}</b>: ${x.q} × ${esc(x.p.label)} (${sizeText(x.p.size)}), <b>$${x.total.toFixed(2)}</b></li>`).join('')+'</ol>':'<p>No measured pies match these filters yet.</p>'}
 function own(){
  const k=$('shape').value,a=+$('a').value,b=+$('b').value,p=+$('price').value;
  $('bw').hidden=k==='round';$('la').textContent={round:'Diameter (in)',rect:'Length (in)',slice:'Tip to crust (in)'}[k];$('lb').textContent=k==='slice'?'Crust width (in)':'Width (in)';

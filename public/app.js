@@ -28,7 +28,7 @@ const pic=(size,k)=>{
  else for(let a=0;a<4;a++){const x=Math.cos(a*Math.PI/4)*d,y=Math.sin(a*Math.PI/4)*d;cuts+=`M${(d-x).toFixed(1)} ${(d-y).toFixed(1)}L${(d+x).toFixed(1)} ${(d+y).toFixed(1)}`}
  return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${q?`<rect stroke="none" width="${w}" height="${h}" rx="${h*.09}"/>`:`<circle stroke="none" cx="${d}" cy="${d}" r="${d}"/>`}<path fill="none" d="${cuts}"/></svg>`};
 const unit=r=>r.c==null?'':`<span class="unit">${ct(r.c)} per sq in</span>`;
-const body=(r,i)=>`<span class="strip t${tier(r)}" aria-hidden="true"></span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}${r.src!=='shop'?`<span class="muted tiny">${SRC[r.src]}</span>`:''}</span>`;
+const body=(r,i)=>`<span class="strip t${tier(r)}" aria-hidden="true"></span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}</span>`;
 function compute(){
  const by={value:(a,b)=>mode==='pie'?a.c-b.c:a.price-b.price,price:(a,b)=>a.price-b.price,near:(a,b)=>(a.mi??0)-(b.mi??0)}[$('sort').value];
  const all=SHOPS.filter(s=>(!$('style').value||s.styles.includes($('style').value))&&(!$('hood').value||s.hood===$('hood').value)&&(!$('picks').checked||s.pick)).map(row);
