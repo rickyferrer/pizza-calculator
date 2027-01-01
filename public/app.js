@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SRC={shop:'Shop menu',third:'Third party',estimate:'Estimate'},HOME=[40.6965,-73.9935],phone=matchMedia('(max-width:760px)');
 const usd=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2)),ct=n=>n.toFixed(1)+'¢';
+$('legend').open=!phone.matches;
 let mode='pie',active=null,me=null,rows=[],shown=null;
 for(const s of SHOPS)s.id=slug(s.name);
 for(const [id,all,vals] of [['style','All styles',SHOPS.flatMap(s=>s.styles)],['hood','All of Brooklyn',SHOPS.map(s=>s.hood)]])
@@ -44,7 +45,7 @@ function render(fit){
   (rest.length?`<li><details${rows.length?'':' open'}><summary>${rest.length} more ${rest.length===1?'shop':'shops'} we can't compare yet</summary>${rest.map(r=>`<button class="row plain" data-id="${r.s.id}"><span class="txt"><b>${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}</span>${mode==='pie'&&r.s.priceText?`<span>${esc(r.s.priceText)}</span>`:''}</span></button>`).join('')}</details></li>`:'')||'<li class="empty">Nothing matches. Loosen a filter.</li>';
  $('cards').innerHTML=rows.map((r,i)=>`<button class="row card2" data-id="${r.s.id}">${body(r,i)}</button>`).join('');
  const L3=mode==='pie'?['Under 10¢','10 to 14¢','Over 14¢']:['Under $3.50','$3.50 to $4','$4 and up'];
- $('legend').innerHTML=`<b>${mode==='pie'?(party()?`Pin: cost to feed ${party()}. `:'Pin: pie price. ')+'Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
+ $('keys').innerHTML=`<b>${mode==='pie'?(party()?`Pin: cost to feed ${party()}. `:'Pin: pie price. ')+'Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
  if(!rows.some(r=>r.s.id===active))active=rows[0]?.s.id||null;
  if(fit)fitAll();
  pins();mark();scrollCard()}
