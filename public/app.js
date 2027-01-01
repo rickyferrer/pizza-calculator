@@ -50,7 +50,8 @@ window.startMap=()=>{const G=google.maps;mapsUp();
  map=new G.Map($('map'),{center:at(SHOPS.find(s=>s.id===shown))||{lat:HOME[0],lng:HOME[1]},zoom:15,disableDefaultUI:true,zoomControl:true,zoomControlOptions:{position:G.ControlPosition.RIGHT_TOP},
   gestureHandling:'greedy',clickableIcons:false,styles:[{featureType:'poi.business',stylers:[{visibility:'off'}]}]});
  layer=document.createElement('div');over=new G.OverlayView();
- over.onAdd=()=>over.getPanes().overlayMouseTarget.append(layer);over.onRemove=()=>layer.remove();over.draw=pins;over.setMap(map);map.addListener('idle',pins)};
+ over.onAdd=()=>over.getPanes().overlayMouseTarget.append(layer);over.onRemove=()=>layer.remove();over.draw=pins;over.setMap(map);map.addListener('idle',pins);
+ if(phone.matches)G.event.addListenerOnce(map,'idle',()=>{const s=SHOPS.find(x=>x.id===active);s&&show(s)})};
 const at=s=>s&&{lat:s.lat,lng:s.lng};
 function fitAll(){if(!map||!rows.length)return;const b=new google.maps.LatLngBounds();rows.forEach(r=>b.extend(at(r.s)));
  google.maps.event.addListenerOnce(map,'bounds_changed',()=>{if(map.getZoom()>15)map.setZoom(15)});map.fitBounds(b,40)}
@@ -71,7 +72,9 @@ function pins(){
   const free=on||!used.some(q=>Math.abs(q.x-p.x)<(q.w+w)/2+2&&Math.abs(q.y-p.y)<30);if(free)used.push({x:p.x,y:p.y,w});
   add(r.s,p,free?usd(r.price):'',`t${tier(r)}${r.src!=='shop'?' dash':''}${Array.isArray(r.size)?' square':''}${on?' on':''}${free?'':' dot'}`,free?[w,28]:[18,18],on?2000:free?1000-i:-i,`${r.s.name}, ${usd(r.price)}${r.c!=null?', '+ct(r.c)+' per square inch':''}`)})}
 function mark(){document.querySelectorAll('.shop').forEach(b=>b.classList.toggle('on',b.dataset.shop===active))}
-function show(s){if(map&&!inView(s,-.15)){map.setCenter(at(s));if(map.getZoom()<14)map.setZoom(14)}}
+// On phones the card covers the bottom of the map, so a pin down there counts as hidden.
+function covered(s){const b=phone.matches&&map.getBounds();if(!b)return false;const n=b.getNorthEast().lat(),w=b.getSouthWest().lat();return s.lat<w+(n-w)*.42}
+function show(s){if(map&&(!inView(s,-.15)||covered(s))){map.setCenter(at(s));if(map.getZoom()<14)map.setZoom(14)}}
 let quiet=0;
 function scrollCard(){const i=rows.findIndex(r=>r.s.id===active),c=$('cards').children[i];if(c){quiet=Date.now()+300;$('cards').scrollLeft=c.offsetLeft-($('cards').clientWidth-c.offsetWidth)/2}}
 function pick(id,fromMap){const ranked=rows.some(r=>r.s.id===id);if(ranked)active=id;pins();mark();
