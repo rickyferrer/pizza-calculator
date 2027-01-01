@@ -90,11 +90,10 @@ function details(){
  if(!s){const was=shown;shown=null;d.hidden=true;document.body.classList.remove('open');if(was){document.querySelector(`#list .row[data-id="${was}"]`)?.focus({preventScroll:true})}return}
  shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();
  const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
- d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="deal">${deal(s)}</div>
+ d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="google" aria-live="polite"></div><div id="deal">${deal(s)}</div>
  ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,7.4)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
  <div class="in">${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
  ${s.slice?`<p>Plain slice: <b>${usd(s.slice.price)}</b>${s.slice.src!=='shop'?' (third party)':''}</p>`:''}
- <div id="google" aria-live="polite"></div>
  <div class="acts">${(s.order||[]).map(([n,u],i)=>`<a class="btn${i?' alt':''}" target="_blank" rel="noopener" href="${esc(u)}">${n.startsWith('Shop')?'Order from the shop':'Order on '+esc(n)}</a>`).join('')}<span id="call">${s.phone?`<a class="btn alt" href="tel:+1${tel(s.phone)}">Call ${esc(s.phone)}</a>`:''}</span></div>
  ${s.order?'':'<p class="muted">No online ordering link on file.</p>'}
  <h3>Where</h3><p>${esc(s.address)}, Brooklyn<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">Directions</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google reviews</a></p>
@@ -116,7 +115,7 @@ async function live(s){
  if(!s.placeId)return;
  try{await mapsReady;await google.maps.importLibrary('places');if(shown!==s.id)return;
   const box=document.createElement('gmp-place-details-compact');box.setAttribute('orientation','horizontal');
-  box.innerHTML=`<gmp-place-details-place-request place="${esc(s.placeId)}"></gmp-place-details-place-request><gmp-place-content-config><gmp-place-rating></gmp-place-rating><gmp-place-open-now-status></gmp-place-open-now-status><gmp-place-price></gmp-place-price><gmp-place-attribution light-scheme-color="black"></gmp-place-attribution></gmp-place-content-config>`;
+  box.innerHTML=`<gmp-place-details-place-request place="${esc(s.placeId)}"></gmp-place-details-place-request><gmp-place-content-config><gmp-place-rating></gmp-place-rating><gmp-place-open-now-status></gmp-place-open-now-status><gmp-place-attribution light-scheme-color="black"></gmp-place-attribution></gmp-place-content-config>`;
   box.addEventListener('gmp-error',()=>box.remove());$('google').replaceChildren(box)}catch(e){}}
 /* controls */
 document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(b)pick(b.dataset.id)});
