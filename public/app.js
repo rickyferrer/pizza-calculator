@@ -33,19 +33,19 @@ function render(fit){
  $('people').disabled=mode!=='pie';
  if(shown&&$('deal'))$('deal').innerHTML=deal(SHOPS.find(s=>s.id===shown));
  $('count').textContent=party()?`Cheapest order for ${party()}`:`${rows.length} of ${rows.length+rest.length} shops priced`;
- $('list').innerHTML=rows.map((r,i)=>`<li><a class="row" href="/shops/${r.s.id}" data-id="${r.s.id}">${body(r,i)}</a></li>`).join('')+
-  (rest.length?`<li><details${rows.length?'':' open'}><summary>${rest.length} more ${rest.length===1?'shop':'shops'} we can't compare yet</summary>${rest.map(r=>`<a class="row plain" href="/shops/${r.s.id}" data-id="${r.s.id}"><span class="txt"><b>${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}</span>${mode==='pie'&&r.s.priceText?`<span>${esc(r.s.priceText)}</span>`:''}</span></a>`).join('')}</details></li>`:'')||'<li class="empty">Nothing matches. Loosen a filter.</li>';
- $('cards').innerHTML=rows.map((r,i)=>`<button class="row card2" data-id="${r.s.id}">${body(r,i)}</button>`).join('');
+ $('list').innerHTML=rows.map((r,i)=>`<li class="shop" data-shop="${r.s.id}"><a class="row" href="/shops/${r.s.id}" data-id="${r.s.id}">${body(r,i)}</a><div class="gr"></div></li>`).join('')+
+  (rest.length?`<li><details${rows.length?'':' open'}><summary>${rest.length} more ${rest.length===1?'shop':'shops'} we can't compare yet</summary>${rest.map(r=>`<div class="shop" data-shop="${r.s.id}"><a class="row plain" href="/shops/${r.s.id}" data-id="${r.s.id}"><span class="txt"><b>${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}</span>${mode==='pie'&&r.s.priceText?`<span>${esc(r.s.priceText)}</span>`:''}</span></a><div class="gr"></div></div>`).join('')}</details></li>`:'')||'<li class="empty">Nothing matches. Loosen a filter.</li>';
+ $('cards').innerHTML=rows.map((r,i)=>`<div class="shop card2" data-shop="${r.s.id}"><button class="row" data-id="${r.s.id}">${body(r,i)}</button><div class="gr"></div></div>`).join('');
  const L3=mode==='pie'?['Under 10¢','10 to 14¢','Over 14¢']:['Under $3.50','$3.50 to $4','$4 and up'];
  $('keys').innerHTML=`<b>${mode==='pie'?(party()?`Pin: cost to feed ${party()}. `:'Pin: pie price. ')+'Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
  if(!rows.some(r=>r.s.id===active))active=rows[0]?.s.id||null;
  if(fit)fitAll();
- pins();mark();scrollCard()}
+ pins();mark();scrollCard();watch()}
 /* map: Google base map, our own pins. This key runs in the browser, so it is public by design:
    it must stay locked to our web addresses, and to Maps JavaScript API and Places UI Kit, in Google Cloud. */
 const MAPS_KEY='AIzaSyCPzy_haEKixv7Jf0mIGbsRZDbRLCf8yPs';
 let map=null,layer=null,over=null,mapsUp;const mapsReady=new Promise(r=>mapsUp=r);
-window.gm_authFailure=()=>{$('map').innerHTML='<p class="nomap">The map isn\'t loading right now. The list still works.</p>';map=null};
+window.gm_authFailure=()=>{$('map').innerHTML='<p class="nomap">The map isn\'t loading right now. The list still works.</p>';map=null;document.body.classList.remove('rate')};
 window.startMap=()=>{const G=google.maps;mapsUp();
  map=new G.Map($('map'),{center:at(SHOPS.find(s=>s.id===shown))||{lat:HOME[0],lng:HOME[1]},zoom:15,disableDefaultUI:true,zoomControl:true,zoomControlOptions:{position:G.ControlPosition.RIGHT_TOP},
   gestureHandling:'greedy',clickableIcons:false,styles:[{featureType:'poi.business',stylers:[{visibility:'off'}]}]});
@@ -70,7 +70,7 @@ function pins(){
   const p=xy(r.s),w=usd(r.price).length*9+20,on=r.s.id===active;
   const free=on||!used.some(q=>Math.abs(q.x-p.x)<(q.w+w)/2+2&&Math.abs(q.y-p.y)<30);if(free)used.push({x:p.x,y:p.y,w});
   add(r.s,p,free?usd(r.price):'',`t${tier(r)}${r.src!=='shop'?' dash':''}${Array.isArray(r.size)?' square':''}${on?' on':''}${free?'':' dot'}`,free?[w,28]:[18,18],on?2000:free?1000-i:-i,`${r.s.name}, ${usd(r.price)}${r.c!=null?', '+ct(r.c)+' per square inch':''}`)})}
-function mark(){document.querySelectorAll('.row[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===active))}
+function mark(){document.querySelectorAll('.shop').forEach(b=>b.classList.toggle('on',b.dataset.shop===active))}
 function show(s){if(map&&!inView(s,-.15)){map.setCenter(at(s));if(map.getZoom()<14)map.setZoom(14)}}
 let quiet=0;
 function scrollCard(){const i=rows.findIndex(r=>r.s.id===active),c=$('cards').children[i];if(c){quiet=Date.now()+300;$('cards').scrollLeft=c.offsetLeft-($('cards').clientWidth-c.offsetWidth)/2}}
@@ -85,24 +85,14 @@ function details(){
  const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
  d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="google" aria-live="polite"></div><div id="deal">${deal(s)}</div>
  ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,5.6)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
- <div class="in">${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
+ <div class="in">${unpriced(s)?reportForm(s):''}${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
  ${s.slice?`<p>Plain slice: <b>${usd(s.slice.price)}</b>${s.slice.src!=='shop'?' (third party)':''}</p>`:''}
  <div class="acts">${(s.order||[]).map(([n,u],i)=>`<a class="btn${i?' alt':''}" target="_blank" rel="noopener" href="${esc(u)}">${n.startsWith('Shop')?'Order from the shop':'Order on '+esc(n)}</a>`).join('')}<span id="call">${s.phone?`<a class="btn alt" href="tel:+1${tel(s.phone)}">Call ${esc(s.phone)}</a>`:''}</span></div>
  ${s.order?'':'<p class="muted">No online ordering link on file.</p>'}
  <h3>Where</h3><p>${esc(s.address)}, Brooklyn<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">Directions</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google reviews</a> · <a href="/shops/${s.id}">Page to share</a></p>
- <p class="muted">${b&&b.src!=='shop'?`Price source: ${SRC[b.src].toLowerCase()}. Check before you go. `:''}${s.note?esc(s.note)+' ':''}${s.url?`<a target="_blank" rel="noopener" href="${esc(s.url)}">Price source</a>`:''}</p>${form(s)}</div>`;wire(s);
+ <p class="muted">${b&&b.src!=='shop'?`Price source: ${SRC[b.src].toLowerCase()}. Check before you go. `:''}${s.note?esc(s.note)+' ':''}${s.url?`<a target="_blank" rel="noopener" href="${esc(s.url)}">Price source</a>`:''}</p>${unpriced(s)?'':reportForm(s)}</div>`;wireReport($('report'));
  d.hidden=false;d.scrollTop=0;document.body.classList.add('open');$('close').onclick=()=>{history.replaceState(null,'',location.pathname);details()};d.querySelector('h2').focus({preventScroll:true});live(s)}
 function deal(s){const r=party()?row(s):null;return r&&r.price!=null?`<p class="note">To feed ${party()}: <b>${r.q} × ${esc(r.line.replace(/^\d+ × /,'').split(',')[0])}</b>, <b>${usd(r.price)}</b> <span class="muted tiny">at 110 sq in a person</span></p>`:''}
-function form(s){const opts=[...s.pies.map(p=>`${p.label}, ${sizeText(p.size)}`),...(s.pies.length?[]:['Large plain pie']),'Plain slice','Something else'];
- return `<details class="fix"><summary>Wrong price?</summary><form id="report"><p>Just saw the menu? Tell us what it says. We check reports before changing anything.</p>
- <label>What<select name="item">${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>
- <label>Price now ($)<input name="price" type="number" inputmode="decimal" min="0.5" max="200" step="0.01"></label>
- <label>Size, if you know it<input name="size" maxlength="30" placeholder="18 in"></label>
- <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
- <button class="btn alt">Send</button><p id="sent" role="status"></p></form></details>`}
-function wire(s){const f=$('report');f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f)),say=t=>$('sent').textContent=t,b=f.querySelector('button');
- if(!d.price&&!d.size.trim())return say('Add a price or a size.');b.disabled=true;say('Sending…');
- try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,shop:s.id})});if(!r.ok)throw 0;window.track&&track('price_report',{shop:s.id});f.innerHTML='<p role="status"><b>Thanks.</b> We\'ll check it.</p>'}catch(x){b.disabled=false;say("That didn't send. Please try again.")}}}
 // Google's own ratings box (Places UI Kit). We only ever store the place ID; Google draws and owns the rest.
 async function live(s){
  if(!s.placeId)return;
@@ -110,6 +100,20 @@ async function live(s){
   const box=document.createElement('gmp-place-details-compact');box.setAttribute('orientation','horizontal');
   box.innerHTML=`<gmp-place-details-place-request place="${esc(s.placeId)}"></gmp-place-details-place-request><gmp-place-content-config><gmp-place-rating></gmp-place-rating><gmp-place-open-now-status></gmp-place-open-now-status><gmp-place-attribution light-scheme-color="black"></gmp-place-attribution></gmp-place-content-config>`;
   box.addEventListener('gmp-error',()=>box.remove());$('google').replaceChildren(box)}catch(e){}}
+// The same ratings in the list and on the map's cards. Each box is one billed request against a daily cap,
+// so a shop's rating loads only once its row has stayed on screen, and the box is kept for the rest of the visit.
+const boxes=new Map(),waits=new Map();let misses=0;
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target,id=t.dataset.shop;clearTimeout(waits.get(t));
+ if(e.isIntersecting)waits.set(t,setTimeout(()=>rate(t,id),boxes.has(id)?0:400))}),{threshold:.5});
+function watch(){seen.disconnect();waits.forEach(clearTimeout);waits.clear();document.querySelectorAll('.shop').forEach(x=>seen.observe(x))}
+async function rate(t,id){
+ const slot=t.querySelector('.gr'),s=SHOPS.find(x=>x.id===id);if(!s.placeId||misses>2||!document.body.classList.contains('rate'))return;
+ try{await mapsReady;await google.maps.importLibrary('places')}catch(e){return}
+ if(!t.isConnected)return;let box=boxes.get(id);if(box&&box.parentNode===slot)return;
+ if(!box){box=document.createElement('gmp-place-details-compact');box.setAttribute('orientation','horizontal');box.setAttribute('truncation-preferred','');
+  box.innerHTML=`<gmp-place-details-place-request place="${esc(s.placeId)}"></gmp-place-details-place-request><gmp-place-content-config><gmp-place-rating></gmp-place-rating><gmp-place-attribution light-scheme-color="black"></gmp-place-attribution></gmp-place-content-config>`;
+  box.addEventListener('gmp-load',()=>misses=0);box.addEventListener('gmp-error',()=>{box.remove();boxes.delete(id);if(++misses>2)document.body.classList.remove('rate')});boxes.set(id,box)}
+ slot.replaceChildren(box)}
 /* controls */
 document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(!b||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();pick(b.dataset.id)});
 $('list').addEventListener('mouseover',e=>{if(phone.matches)return;const b=e.target.closest('.row[data-id]');if(b&&b.dataset.id!==active&&rows.some(r=>r.s.id===b.dataset.id)){active=b.dataset.id;pins();mark()}});

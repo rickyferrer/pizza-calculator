@@ -6,11 +6,13 @@ body.app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:
 .app .work{max-width:none;width:100%;margin:0;padding:0;flex:1;min-height:0;display:flex}
 #panel,#detail{width:460px;flex:none;overflow:auto;background:var(--card);border-right:2px solid var(--ink)}.open #panel{display:none}
 #list{list-style:none;margin:0;padding:0}.empty{padding:20px}
-.row{color:var(--ink);text-decoration:none;cursor:pointer;width:100%;display:flex;align-items:stretch;gap:14px;text-align:left;border:0;border-bottom:2px solid var(--ink);padding:0 16px 0 0;min-height:88px;background:var(--card)}.row:hover{background:#fff}.row.on{background:#ffeebb}
-.strip{width:12px;flex:none}.hero svg{display:block;flex:none;fill:var(--paper);stroke:var(--t);stroke-width:2.5}
+.shop{position:relative;border-bottom:2px solid var(--ink);background:var(--card)}.shop:hover{background:#fff}.shop.on{background:#ffeebb}
+.row{color:var(--ink);text-decoration:none;cursor:pointer;width:100%;display:flex;align-items:stretch;gap:14px;text-align:left;border:0;padding:0 16px 0 26px;min-height:80px;background:none}.row:hover{background:none}
+.gr{display:none;padding:0 16px 12px 26px;min-height:44px}.rate .gr{display:block}
+.strip{position:absolute;left:0;top:0;bottom:0;width:12px}.hero svg{display:block;flex:none;fill:var(--paper);stroke:var(--t);stroke-width:2.5}
 .txt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:15px;line-height:1.3;padding:12px 0}.txt b{font-family:var(--wide);font-weight:900;font-size:15px;letter-spacing:-.015em;line-height:1.2}.tiny{font-size:12.5px}
 .cost{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px;white-space:nowrap}.cost strong,.hero strong{font-family:var(--wide);font-weight:900;font-size:25px;letter-spacing:-.015em;line-height:1}.unit{font-size:14px;font-weight:700}
-details summary{padding:18px 16px;font-weight:700;cursor:pointer}.plain{padding-left:16px;min-height:64px}
+details summary{padding:18px 16px;font-weight:700;cursor:pointer}.plain{padding-left:16px;min-height:64px}.plain+.gr{padding-left:16px}
 #mapwrap{flex:1;min-width:0;position:relative}#map{position:absolute;inset:0;z-index:0}#map{background:#e9e0cc}.nomap{padding:140px 20px 0;text-align:center}
 .pin{position:absolute;box-sizing:border-box;min-height:0;padding:0;margin:0;color:var(--ink);cursor:pointer;border:2px solid var(--ink);border-radius:99px;display:flex;align-items:center;justify-content:center;font:900 12px var(--wide);letter-spacing:-.015em;white-space:nowrap}.pin.square{border-radius:7px}.pin.dash,i.dash{border-style:dashed}.pin.on{background:var(--ink);color:var(--paper)}.pin.none{background:#9a8b7c}
 #legend{border-radius:var(--r);overflow:hidden;position:absolute;left:14px;top:14px;z-index:500;background:var(--card);border:2px solid var(--ink);font-size:13px;max-width:250px}#legend summary{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;font-weight:700;font-size:14px;list-style:none}#legend summary::-webkit-details-marker{display:none}#legend summary::after{content:"";width:7px;height:7px;margin:-4px 2px 0 auto;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}#legend[open] summary::after{margin-top:4px;transform:rotate(225deg)}#legend .dots{display:flex;gap:3px}#legend .dots i{width:13px;height:13px}#legend[open] .dots{display:none}#keys{display:flex;flex-direction:column;gap:5px;padding:0 12px 10px}#keys span{display:flex;align-items:center;gap:8px;white-space:nowrap}#legend i{width:24px;height:14px;border:2px solid var(--ink);border-radius:99px;flex:none}#legend i.dash{border-style:dashed}
@@ -22,6 +24,7 @@ details summary{padding:18px 16px;font-weight:700;cursor:pointer}.plain{padding-
 #detail .note{background:#ffeebb;padding:12px 18px;border-radius:var(--r)}#detail>.note,#deal .note{margin:10px 20px}
 .pick{display:inline-block;background:var(--ink);color:var(--butter);font:700 12px "DM Sans",sans-serif;letter-spacing:0;padding:3px 9px;border-radius:99px;vertical-align:2px}
 .fix{margin-top:18px;border-top:2px solid var(--ink)}.fix summary{padding:16px 0}.fix form{display:flex;flex-direction:column;gap:12px}.fix label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}.hp{position:absolute;left:-9999px}
+.ask{border:2px solid var(--ink);border-radius:var(--r);background:#ffeebb;padding:16px 20px;margin:20px 0}.page .ask{max-width:440px}.page .ask h2,#detail .ask h3{margin:0 0 4px}
 .row:focus-visible{outline-offset:-4px}
 @media(max-width:1080px){.slim .brand{font-size:19px}#panel,#detail{width:400px}}
 @media(max-width:760px){
@@ -31,7 +34,7 @@ details summary{padding:18px 16px;font-weight:700;cursor:pointer}.plain{padding-
  #panel{padding-bottom:84px}
  #legend{left:10px;top:10px}#legend summary{min-height:44px}
  #cards{position:absolute;left:0;right:0;bottom:82px;z-index:500;display:flex;gap:10px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
- .card2{width:334px;max-width:88vw;flex:none;scroll-snap-align:center;border-radius:var(--r);overflow:hidden;border:2px solid var(--ink);padding-right:16px;min-height:84px}.card2.on{background:var(--card)}
+ .card2{width:334px;max-width:88vw;flex:none;scroll-snap-align:center;border-radius:var(--r);overflow:hidden;border:2px solid var(--ink)}.shop.card2,.shop.card2.on{background:var(--card)}
  #switch{display:block;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:900;height:48px;padding:0 26px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700}
 }
 gmp-place-details-compact{display:block;width:100%;max-width:none;border:2px solid var(--ink);border-radius:var(--r);color-scheme:light;background:var(--card);--gmp-mat-color-surface:#fffaf0;--gmp-mat-color-on-surface:#17120e;--gmp-mat-font-family:"DM Sans",sans-serif;--gmp-mat-font-body-small:700 21px/1.3 "DM Sans",sans-serif;--gmp-mat-font-title-small:500 14px/1.3 "DM Sans",sans-serif;--gmp-mat-color-on-surface-variant:#17120e;--gmp-mat-color-positive:#14694a;--gmp-mat-color-negative:#a8321a;--gmp-mat-color-primary:#17120e}

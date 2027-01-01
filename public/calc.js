@@ -15,4 +15,14 @@ const pic=(size,k)=>{
 const best=s=>s.pies.map(p=>({...p,sq:area(p.size),c:cents(p.price,area(p.size))})).sort((a,b)=>a.c-b.c)[0];
 // Directory markup, used by the build (so the prices are in the page itself) and again when someone filters.
 const dirHtml=list=>[...new Set(list.map(s=>s.hood))].map(h=>`<h2 id="${slug(h)}">${esc(h)}</h2><ul class="grid">`+list.filter(s=>s.hood===h).map(s=>{const b=best(s);return`<li><b><a href="/shops/${slug(s.name)}">${esc(s.name)}</a></b><div class="muted">${esc(s.address)}</div><div>${s.styles.map(x=>`<span class="tag">${esc(x)}</span>`).join(' ')}</div>${b?`<div><strong>${usd(b.price)}</strong> ${esc(b.label)}, ${sizeText(b.size)} · ${ct(b.c)} per sq in</div>`:s.priceText?`<div>${esc(s.priceText)}</div>`:''}${s.slice?`<div><strong>${usd(s.slice.price)}</strong> plain slice</div>`:''}</li>`}).join('')+'</ul>').join('')||'<p>No matches.</p>';
-if(typeof module!=='undefined')module.exports={area,per100,cents,sizeText,slug,esc,usd,ct,pic,best,dirHtml};
+// No pie size and no slice price: nothing to rank, so we ask visitors instead.
+const unpriced=s=>!s.pies.length&&!s.slice;
+const reportForm=s=>{const ask=unpriced(s),opts=[...s.pies.map(p=>`${p.label}, ${sizeText(p.size)}`),...(s.pies.length?[]:['Large plain pie']),'Plain slice','Something else'];
+ const f=`<form id="report" data-shop="${slug(s.name)}"><p>${ask?`Tell us what a plain pie costs and how big it is, and we'll add ${esc(s.name)} to the ranking. We check reports first.`:'Just saw the menu? Tell us what it says. We check reports before changing anything.'}</p>
+ <label>What<select name="item">${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>
+ <label>${ask?'Price':'Price now'} ($)<input name="price" type="number" inputmode="decimal" min="0.5" max="200" step="0.01"></label>
+ <label>Size, if you know it<input name="size" maxlength="30" placeholder="18 in"></label>
+ <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+ <button class="btn alt">Send</button><p id="sent" role="status"></p></form>`;
+ return ask?`<div class="fix ask"><h3>Been here lately?</h3>${f}</div>`:`<details class="fix"><summary>Wrong price?</summary>${f}</details>`};
+if(typeof module!=='undefined')module.exports={unpriced,reportForm,area,per100,cents,sizeText,slug,esc,usd,ct,pic,best,dirHtml};
