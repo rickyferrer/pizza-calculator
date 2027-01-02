@@ -77,21 +77,23 @@ function scrollCard(){const i=rows.findIndex(r=>r.s.id===active),c=$('cards').ch
 function pick(id,fromMap){const ranked=rows.some(r=>r.s.id===id);if(ranked)active=id;pins();mark();
  if(fromMap&&phone.matches&&ranked)return scrollCard();location.hash=id}
 /* shop details */
-const tel=p=>p.replace(/\D/g,'');
+let returnView=null;
 function details(){
- const s=SHOPS.find(x=>'#'+x.id===location.hash),d=$('detail');if(s)setFilterOpen(false);
- if(!s){const was=shown;shown=null;d.hidden=true;document.body.classList.remove('open');if(was){document.querySelector(`#list .row[data-id="${was}"]`)?.focus({preventScroll:true})}return}
- shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();window.track&&track('view_shop',{shop:s.id});
- const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
- d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}
- ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,5.6)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
- <div id="google" aria-live="polite"></div><div class="in">${unpriced(s)?reportForm(s):''}${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
- ${s.slice?`<p>Plain slice: <b>${usd(s.slice.price)}</b>${s.slice.src!=='shop'?' (third party)':''}</p>`:''}
- <div class="acts">${(s.order||[]).map(([n,u],i)=>`<a class="btn${i?' alt':''}" target="_blank" rel="noopener" href="${esc(u)}">${n.startsWith('Shop')?'Order from the shop':'Order on '+esc(n)}</a>`).join('')}<span id="call">${s.phone?`<a class="btn alt" href="tel:+1${tel(s.phone)}">Call ${esc(s.phone)}</a>`:''}</span></div>
- ${s.order?'':'<p class="muted">No online ordering link on file.</p>'}
- <h3>Where</h3><p>${esc(s.address)}, Brooklyn<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">Directions</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google reviews</a> · <a href="/shops/${s.id}">Page to share</a></p>
- <p class="muted">${b&&b.src!=='shop'?`Price source: ${SRC[b.src].toLowerCase()}. Check before you go. `:''}${s.note?esc(s.note)+' ':''}${s.url?`<a target="_blank" rel="noopener" href="${esc(s.url)}">Price source</a>`:''}</p>${unpriced(s)?'':reportForm(s)}${tipHtml('shop')}</div>`;wireReport($('report'));
- d.hidden=false;d.scrollTop=0;document.body.classList.add('open');$('close').onclick=()=>{history.replaceState(null,'',location.pathname);details()};d.querySelector('h2').focus({preventScroll:true});live(s)}
+ const s=SHOPS.find(x=>'#'+x.id===location.hash),d=$('detail');
+ if(!s){
+  const was=shown;shown=null;d.hidden=true;document.body.classList.remove('open');
+  if(returnView){const saved=returnView;returnView=null;active=saved.active;document.body.dataset.view=saved.view;$('switch').textContent=saved.view==='map'?'Show list':'Show map';mark();if(map&&saved.center){map.setCenter(saved.center);map.setZoom(saved.zoom);}pins();requestAnimationFrame(()=>{ $('panel').scrollTop=saved.scroll;scrollCard();if(saved.view==='list')document.querySelector('#list .row[data-id="'+was+'"]')?.focus({preventScroll:true});});}
+  return;
+ }
+ if(!returnView)returnView={active,view:document.body.dataset.view,scroll:$('panel').scrollTop,center:map?.getCenter()?.toJSON(),zoom:map?.getZoom()};
+ setFilterOpen(false);shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();window.track&&track('view_shop',{shop:s.id});
+ d.innerHTML=detailBody(s,SHOPS,CHECKED,true);
+ d.hidden=false;d.scrollTop=0;document.body.classList.add('open');
+ $('close').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);details()};
+ d.querySelectorAll('[data-detail-shop]').forEach(a=>a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();location.hash=a.dataset.detailShop;});
+ wireShopDetail(d);const report=d.querySelector('#report');if(report)wireReport(report);
+ d.querySelector('h2').focus({preventScroll:true});live(s)
+}
 // Google's own ratings box (Places UI Kit). We only ever store the place ID; Google draws and owns the rest.
 async function live(s){
  if(!s.placeId)return;
