@@ -7,8 +7,8 @@ const pies=s=>s.pies.filter(p=>!$('style').value||p.style===$('style').value).ma
 function plan(){
  const need=Math.max(1,+$('people').value||1)*+$('appetite').value;
  const o=shops().flatMap(s=>pies(s).map(p=>{const q=Math.ceil(need/p.sq);return{s,p,q,total:q*p.price}})).sort((a,b)=>a.total-b.total);
- const seen=new Set(),top=o.filter(x=>!seen.has(x.s.name)&&seen.add(x.s.name)).slice(0,3);
- $('plan').innerHTML=top.length?'<ol>'+top.map(x=>`<li><b>${esc(x.s.name)}</b>: ${x.q} × ${esc(x.p.label)} (${sizeText(x.p.size)}), <b>$${x.total.toFixed(2)}</b></li>`).join('')+'</ol>':'<p>No measured pies match these filters yet.</p>'}
+ const seen=new Set(),top=o.filter(x=>!seen.has(x.s.locationId)&&seen.add(x.s.locationId)).slice(0,3);
+ $('plan').innerHTML=top.length?'<ol>'+top.map(x=>`<li><b><a href="/shops/${shopId(x.s)}">${esc(x.s.name)}</a></b> (${esc(x.s.hood)} · ${esc(x.s.address)}): ${x.q} × ${esc(x.p.label)} (${sizeText(x.p.size)}), <b>$${x.total.toFixed(2)}</b></li>`).join('')+'</ol>':'<p>No measured pies match these filters yet.</p>'}
 function own(){
  const k=$('shape').value,a=+$('a').value,b=+$('b').value,p=+$('price').value;
  $('bw').hidden=k==='round';$('la').textContent={round:'Diameter (in)',rect:'Length (in)',slice:'Tip to crust (in)'}[k];$('lb').textContent=k==='slice'?'Crust width (in)':'Width (in)';
