@@ -6,7 +6,6 @@ for(const s of SHOPS)s.id=slug(s.name);
 for(const [id,all,vals] of [['style','All styles',SHOPS.flatMap(s=>s.styles)],['hood','All of Brooklyn',SHOPS.map(s=>s.hood)]])
  $(id).innerHTML=`<option value="">${all}</option>`+[...new Set(vals)].sort().map(v=>`<option>${esc(v)}</option>`).join('');
 if(SHOPS.some(s=>s.pick))$('pickwrap').hidden=false;
-const party=()=>mode==='pie'?+$('people').value:0,NEED=110;
 const badge=s=>s.pick?' <span class="pick">Worth it</span>':'';
 const ok=src=>!$('shoponly').checked||src==='shop';
 const miles=s=>{if(!me)return null;const r=Math.PI/180,x=(s.lng-me[1])*r*Math.cos((s.lat+me[0])*r/2),y=(s.lat-me[0])*r;return 3959*Math.hypot(x,y)};
@@ -14,8 +13,8 @@ const feeds=sq=>Math.max(1,Math.round(sq/110));
 function row(s){
  const mi=miles(s);
  if(mode==='pie'){
-  const p=s.pies.filter(p=>ok(p.src)&&(!$('style').value||p.style===$('style').value)).map(p=>{const sq=area(p.size),q=party()?Math.ceil(party()*NEED/sq):1;return{...p,sq,q,total:q*p.price}}).sort((a,b)=>$('sort').value==='price'||party()?a.total-b.total||b.sq*b.q-a.sq*a.q:a.price/a.sq-b.price/b.sq)[0];
-  return p?{s,mi,price:p.total,q:p.q,c:cents(p.price,p.sq),size:p.size,src:p.src,line:`${p.q>1?p.q+' × ':''}${p.label}, ${sizeText(p.size)}${p.q>1?', '+usd(p.price)+' each':''}`}:{s,mi,price:null}}
+  const p=s.pies.filter(p=>ok(p.src)&&(!$('style').value||p.style===$('style').value)).map(p=>({...p,sq:area(p.size)})).sort((a,b)=>$('sort').value==='price'?a.price-b.price||b.sq-a.sq:a.price/a.sq-b.price/b.sq)[0];
+  return p?{s,mi,price:p.price,c:cents(p.price,p.sq),size:p.size,src:p.src,line:`${p.label}, ${sizeText(p.size)}`}:{s,mi,price:null}}
  const sl=s.slice;if(!sl||!ok(sl.src))return{s,mi,price:null};
  const r=s.pies.find(p=>!Array.isArray(p.size));
  return{s,mi,price:sl.price,c:r?cents(sl.price,area(r.size)/8):null,size:null,src:sl.src,line:r?`If 1/8 of ${[11,18].includes(r.size)?'an':'a'} ${r.size}-inch pie`:'Size unknown'}}
@@ -30,14 +29,12 @@ function compute(){
 let rest=[];
 function render(fit){
  rest=compute();
- $('people').disabled=mode!=='pie';
- if(shown&&$('deal'))$('deal').innerHTML=deal(SHOPS.find(s=>s.id===shown));
- $('count').textContent=party()?`Cheapest order for ${party()}`:`${rows.length} of ${rows.length+rest.length} shops priced`;
+ $('count').textContent=`${rows.length} of ${rows.length+rest.length} shops priced`;
  $('list').innerHTML=rows.map((r,i)=>`<li class="shop" data-shop="${r.s.id}"><a class="row" href="/shops/${r.s.id}" data-id="${r.s.id}">${body(r,i)}</a><div class="gr"></div></li>`).join('')+
   (rest.length?`<li><details${rows.length?'':' open'}><summary>${rest.length} more ${rest.length===1?'shop':'shops'} we can't compare yet</summary>${rest.map(r=>`<div class="shop" data-shop="${r.s.id}"><a class="row plain" href="/shops/${r.s.id}" data-id="${r.s.id}"><span class="txt"><b>${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}</span>${mode==='pie'&&r.s.priceText?`<span>${esc(r.s.priceText)}</span>`:''}</span></a><div class="gr"></div></div>`).join('')}</details></li>`:'')||'<li class="empty">Nothing matches. Loosen a filter.</li>';
  $('cards').innerHTML=rows.map((r,i)=>`<div class="shop card2" data-shop="${r.s.id}"><button class="row" data-id="${r.s.id}">${body(r,i)}</button><div class="gr"></div></div>`).join('');
  const L3=mode==='pie'?['Under 10¢','10 to 14¢','Over 14¢']:['Under $3.50','$3.50 to $4','$4 and up'];
- $('keys').innerHTML=`<b>${mode==='pie'?(party()?`Pin: cost to feed ${party()}. `:'Pin: pie price. ')+'Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
+ $('keys').innerHTML=`<b>${mode==='pie'?'Pin: pie price. Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
  if(!rows.some(r=>r.s.id===active))active=rows[0]?.s.id||null;
  if(fit)fitAll();
  pins();mark();scrollCard();watch()}
@@ -86,7 +83,7 @@ function details(){
  if(!s){const was=shown;shown=null;d.hidden=true;document.body.classList.remove('open');if(was){document.querySelector(`#list .row[data-id="${was}"]`)?.focus({preventScroll:true})}return}
  shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();window.track&&track('view_shop',{shop:s.id});
  const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
- d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="google" aria-live="polite"></div><div id="deal">${deal(s)}</div>
+ d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="google" aria-live="polite"></div>
  ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,5.6)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
  <div class="in">${unpriced(s)?reportForm(s):''}${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
  ${s.slice?`<p>Plain slice: <b>${usd(s.slice.price)}</b>${s.slice.src!=='shop'?' (third party)':''}</p>`:''}
@@ -95,7 +92,6 @@ function details(){
  <h3>Where</h3><p>${esc(s.address)}, Brooklyn<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">Directions</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google reviews</a> · <a href="/shops/${s.id}">Page to share</a></p>
  <p class="muted">${b&&b.src!=='shop'?`Price source: ${SRC[b.src].toLowerCase()}. Check before you go. `:''}${s.note?esc(s.note)+' ':''}${s.url?`<a target="_blank" rel="noopener" href="${esc(s.url)}">Price source</a>`:''}</p>${unpriced(s)?'':reportForm(s)}${tipHtml('shop')}</div>`;wireReport($('report'));
  d.hidden=false;d.scrollTop=0;document.body.classList.add('open');$('close').onclick=()=>{history.replaceState(null,'',location.pathname);details()};d.querySelector('h2').focus({preventScroll:true});live(s)}
-function deal(s){const r=party()?row(s):null;return r&&r.price!=null?`<p class="note">To feed ${party()}: <b>${r.q} × ${esc(r.line.replace(/^\d+ × /,'').split(',')[0])}</b>, <b>${usd(r.price)}</b> <span class="muted tiny">at 110 sq in a person</span></p>`:''}
 // Google's own ratings box (Places UI Kit). We only ever store the place ID; Google draws and owns the rest.
 async function live(s){
  if(!s.placeId)return;
@@ -123,7 +119,6 @@ $('list').addEventListener('mouseover',e=>{if(phone.matches)return;const b=e.tar
 $('cards').addEventListener('scroll',()=>{if(Date.now()<quiet||!$('cards').clientWidth)return;clearTimeout(scrollCard.t);scrollCard.t=setTimeout(()=>{const c=$('cards');if(!c.clientWidth)return;const mid=c.scrollLeft+c.clientWidth/2,i=[...c.children].findIndex(x=>x.offsetLeft+x.offsetWidth+6>mid),r=rows[i];if(r&&r.s.id!==active){active=r.s.id;show(r.s);pins();mark()}},90)});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));render(true)});
 $('style').onchange=$('hood').onchange=$('shoponly').onchange=$('picks').onchange=()=>render(true);
-$('people').onchange=()=>{if($('sort').value!=='near')$('sort').value=party()?'price':'value';render()};
 $('sort').onchange=()=>{if($('sort').value!=='near'||me)return render();
  const no=()=>{$('sort').value='value';render();$('count').textContent='Location is off, so showing best value'};
  if(!navigator.geolocation)return no();$('count').textContent='Finding you…';
