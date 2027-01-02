@@ -13,13 +13,14 @@ function row(s){
  const mi=miles(s);
  if(mode==='pie'){
   const p=s.pies.filter(p=>!$('style').value||p.style===$('style').value).map(p=>({...p,sq:area(p.size)})).sort((a,b)=>$('sort').value==='price'?a.price-b.price||b.sq-a.sq:a.price/a.sq-b.price/b.sq)[0];
-  return p?{s,mi,price:p.price,c:cents(p.price,p.sq),size:p.size,src:p.src,line:`${p.label}, ${sizeText(p.size)}`}:{s,mi,price:null}}
+  return p?{s,mi,price:p.price,c:cents(p.price,p.sq),size:p.size,src:p.src,line:`${p.label.replace(/^\d+-inch\s+/i,'')}, ${sizeText(p.size)}`}:{s,mi,price:null}}
  const sl=s.slice;if(!sl)return{s,mi,price:null};
  const r=s.pies.find(p=>!Array.isArray(p.size));
  return{s,mi,price:sl.price,c:r?cents(sl.price,area(r.size)/8):null,size:null,src:sl.src,line:r?`If 1/8 of ${[11,18].includes(r.size)?'an':'a'} ${r.size}-inch pie`:'Size unknown'}}
 const tier=r=>mode==='pie'?(r.c<10?0:r.c<14?1:2):(r.price<3.5?0:r.price<4?1:2);
 const unit=r=>r.c==null?'':`<span class="unit">${ct(r.c)} per sq in</span>`;
-const body=(r,i)=>`<span class="strip t${tier(r)}" aria-hidden="true"></span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}</span>`;
+const sourceLabel=r=>r.src==='shop'?'Shop menu':r.src==='estimate'?'Estimated size':'Outside listing';
+const body=(r,i)=>`<span class="strip t${tier(r)}" aria-hidden="true"></span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span><span class="price-origin ${esc(r.src)}">${sourceLabel(r)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}</span>`;
 function compute(){
  const by={value:(a,b)=>mode==='pie'?a.c-b.c:a.price-b.price,price:(a,b)=>a.price-b.price,near:(a,b)=>(a.mi??0)-(b.mi??0)}[$('sort').value];
  const all=SHOPS.filter(s=>(!$('style').value||s.styles.includes($('style').value))&&(!$('hood').value||s.hood===$('hood').value)&&(!$('picks').checked||s.pick)).map(row);
@@ -28,10 +29,10 @@ function compute(){
 let rest=[];
 function render(fit){
  rest=compute();
- $('count').textContent=`${rows.length} of ${rows.length+rest.length} shops priced`;
+ $('count').textContent=`${rows.length} of ${rows.length+rest.length} shops priced`;updateFilterUI();
  $('list').innerHTML=rows.map((r,i)=>`<li class="shop" data-shop="${r.s.id}"><a class="row" href="/shops/${r.s.id}" data-id="${r.s.id}">${body(r,i)}</a><div class="gr"></div></li>`).join('')+
   (rest.length?`<li><details${rows.length?'':' open'}><summary>${rest.length} more ${rest.length===1?'shop':'shops'} we can't compare yet</summary>${rest.map(r=>`<div class="shop" data-shop="${r.s.id}"><a class="row plain" href="/shops/${r.s.id}" data-id="${r.s.id}"><span class="txt"><b>${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}</span>${mode==='pie'&&r.s.priceText?`<span>${esc(r.s.priceText)}</span>`:''}</span></a><div class="gr"></div></div>`).join('')}</details></li>`:'')||'<li class="empty">Nothing matches. Loosen a filter.</li>';
- $('cards').innerHTML=rows.map((r,i)=>`<div class="shop card2" data-shop="${r.s.id}"><button class="row" data-id="${r.s.id}">${body(r,i)}</button><div class="gr"></div></div>`).join('');
+ $('cards').innerHTML=rows.map((r,i)=>`<div class="shop card2" data-shop="${r.s.id}"><button class="row" data-id="${r.s.id}">${body(r,i)}</button></div>`).join('');
  const L3=mode==='pie'?['Under 10¢','10 to 14¢','Over 14¢']:['Under $3.50','$3.50 to $4','$4 and up'];
  $('keys').innerHTML=`<b>${mode==='pie'?'Pin: pie price. Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
  if(!rows.some(r=>r.s.id===active))active=rows[0]?.s.id||null;
@@ -78,13 +79,13 @@ function pick(id,fromMap){const ranked=rows.some(r=>r.s.id===id);if(ranked)activ
 /* shop details */
 const tel=p=>p.replace(/\D/g,'');
 function details(){
- const s=SHOPS.find(x=>'#'+x.id===location.hash),d=$('detail');
+ const s=SHOPS.find(x=>'#'+x.id===location.hash),d=$('detail');if(s)setFilterOpen(false);
  if(!s){const was=shown;shown=null;d.hidden=true;document.body.classList.remove('open');if(was){document.querySelector(`#list .row[data-id="${was}"]`)?.focus({preventScroll:true})}return}
  shown=s.id;if(rows.some(r=>r.s.id===s.id)){active=s.id;mark()}show(s);pins();window.track&&track('view_shop',{shop:s.id});
  const q=encodeURIComponent(`${s.name} ${s.address} Brooklyn NY`),pies=s.pies.map(p=>({...p,sq:area(p.size)})).sort((a,b)=>a.price/a.sq-b.price/b.sq),b=pies[0];
- d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}<div id="google" aria-live="polite"></div>
+ d.innerHTML=`<button id="close">← All shops</button><h2 tabindex="-1">${esc(s.name)}</h2><p class="muted">${esc(s.hood)} · ${s.styles.map(esc).join(', ')}</p>${s.pick?`<p class="note"><span class="pick">Worth it</span> ${esc(s.pick)}</p>`:''}
  ${b?`<div class="hero t${((c)=>c<10?0:c<14?1:2)(cents(b.price,b.sq))}">${pic(b.size,5.6)}<div><strong>${usd(b.price)}</strong><b>${ct(cents(b.price,b.sq))} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${feeds(b.sq)}</span></div></div>`:`<div class="in" style="padding-bottom:0"><p class="note">${s.priceText?esc(s.priceText)+'. ':''}We can't compare its pies yet: ${s.priceText?'no confirmed size':'no price and size'}.</p></div>`}
- <div class="in">${unpriced(s)?reportForm(s):''}${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
+ <div id="google" aria-live="polite"></div><div class="in">${unpriced(s)?reportForm(s):''}${pies.length>1?`<ul class="sizes">${pies.slice(1).map(p=>`<li><span>${esc(p.label)}, ${sizeText(p.size)}</span><span><b>${usd(p.price)}</b> · ${ct(cents(p.price,p.sq))}</span></li>`).join('')}</ul>`:''}
  ${s.slice?`<p>Plain slice: <b>${usd(s.slice.price)}</b>${s.slice.src!=='shop'?' (third party)':''}</p>`:''}
  <div class="acts">${(s.order||[]).map(([n,u],i)=>`<a class="btn${i?' alt':''}" target="_blank" rel="noopener" href="${esc(u)}">${n.startsWith('Shop')?'Order from the shop':'Order on '+esc(n)}</a>`).join('')}<span id="call">${s.phone?`<a class="btn alt" href="tel:+1${tel(s.phone)}">Call ${esc(s.phone)}</a>`:''}</span></div>
  ${s.order?'':'<p class="muted">No online ordering link on file.</p>'}
@@ -103,25 +104,49 @@ async function live(s){
 const boxes=new Map(),waits=new Map();let misses=0;
 const seen=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target,id=t.dataset.shop;clearTimeout(waits.get(t));
  if(e.isIntersecting)waits.set(t,setTimeout(()=>rate(t,id),boxes.has(id)?0:400))}),{threshold:.5});
-function watch(){seen.disconnect();waits.forEach(clearTimeout);waits.clear();document.querySelectorAll('.shop').forEach(x=>seen.observe(x))}
+function watch(){seen.disconnect();waits.forEach(clearTimeout);waits.clear();if(!phone.matches)document.querySelectorAll('#list .shop').forEach(x=>seen.observe(x))}
 async function rate(t,id){
- const slot=t.querySelector('.gr'),s=SHOPS.find(x=>x.id===id);if(!s.placeId||misses>2||!document.body.classList.contains('rate'))return;
+ const slot=t.querySelector('.gr'),s=SHOPS.find(x=>x.id===id);if(!slot||!s||!s.placeId||phone.matches||misses>2||!document.body.classList.contains('rate'))return;
  try{await mapsReady;await google.maps.importLibrary('places')}catch(e){return}
- if(!t.isConnected)return;let box=boxes.get(id);if(box&&box.parentNode===slot)return;
+ if(!t.isConnected||phone.matches)return;let box=boxes.get(id);if(box&&box.parentNode===slot)return;
  if(!box){box=document.createElement('gmp-place-details-compact');box.setAttribute('orientation','horizontal');box.setAttribute('truncation-preferred','');
   box.innerHTML=`<gmp-place-details-place-request place="${esc(s.placeId)}"></gmp-place-details-place-request><gmp-place-content-config><gmp-place-rating></gmp-place-rating><gmp-place-attribution light-scheme-color="black"></gmp-place-attribution></gmp-place-content-config>`;
   box.addEventListener('gmp-load',()=>misses=0);box.addEventListener('gmp-error',()=>{box.remove();boxes.delete(id);if(++misses>2)document.body.classList.remove('rate')});boxes.set(id,box)}
  slot.replaceChildren(box)}
 /* controls */
+/* mobile filters: one shared set of controls, never duplicated */
+const filterBar=document.querySelector('.filters');
+let locating=false,locMessageTimer=null,locationRequest=0;
+function updateFilterUI(){
+ const n=Number($('sort').value!=='value')+Number(Boolean($('style').value))+Number(Boolean($('hood').value))+Number($('picks').checked);
+ $('filter-label').textContent=n?'Filters ('+n+')':'Filters';
+ $('near-toggle').setAttribute('aria-pressed',String($('sort').value==='near'&&Boolean(me)));
+}
+function setFilterOpen(open,restore=false){
+ if(open){const menu=$('site-menu');if(menu)menu.open=false;}
+ filterBar.classList.toggle('filters-open',open);
+ $('filter-toggle').setAttribute('aria-expanded',String(open));
+ if(restore)$('filter-toggle').focus();
+}
+function locationStatus(message){clearTimeout(locMessageTimer);$('location-status').textContent=message;$('location-status').hidden=!message;if(message)locMessageTimer=setTimeout(()=>$('location-status').hidden=true,5000);}
+$('filter-toggle').onclick=()=>setFilterOpen(!filterBar.classList.contains('filters-open'));
+$('filter-close').onclick=$('filter-done').onclick=()=>setFilterOpen(false,true);
+$('filter-reset').onclick=()=>{locationRequest++;locating=false;$('sort').value='value';$('style').value='';$('hood').value='';$('picks').checked=false;locationStatus('');render(true);};
+$('near-toggle').onclick=()=>{setFilterOpen(false);if($('sort').value==='near'){locationRequest++;locating=false;$('sort').value='value';locationStatus('');render();}else{$('sort').value='near';$('sort').onchange();}};
+$('site-menu')?.addEventListener('toggle',()=>{if($('site-menu').open)setFilterOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&filterBar.classList.contains('filters-open'))setFilterOpen(false,true)});
+document.addEventListener('pointerdown',e=>{if(filterBar.classList.contains('filters-open')&&!filterBar.contains(e.target))setFilterOpen(false)});
+phone.addEventListener('change',()=>{setFilterOpen(false);watch();if(phone.matches)document.querySelectorAll('#list .gr').forEach(n=>n.replaceChildren());});
+
 document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(!b||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();pick(b.dataset.id)});
 $('list').addEventListener('mouseover',e=>{if(phone.matches)return;const b=e.target.closest('.row[data-id]');if(b&&b.dataset.id!==active&&rows.some(r=>r.s.id===b.dataset.id)){active=b.dataset.id;pins();mark()}});
 $('cards').addEventListener('scroll',()=>{if(Date.now()<quiet||!$('cards').clientWidth)return;clearTimeout(scrollCard.t);scrollCard.t=setTimeout(()=>{const c=$('cards');if(!c.clientWidth)return;const mid=c.scrollLeft+c.clientWidth/2,i=[...c.children].findIndex(x=>x.offsetLeft+x.offsetWidth+6>mid),r=rows[i];if(r&&r.s.id!==active){active=r.s.id;show(r.s);pins();mark()}},90)});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));render(true)});
 $('style').onchange=$('hood').onchange=$('picks').onchange=()=>render(true);
-$('sort').onchange=()=>{if($('sort').value!=='near'||me)return render();
- const no=()=>{$('sort').value='value';render();$('count').textContent='Location is off, so showing best value'};
- if(!navigator.geolocation)return no();$('count').textContent='Finding you…';
- navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];active=null;render();if(rows[0])show(rows[0].s)},no,{timeout:10000})};
+$('sort').onchange=()=>{const request=++locationRequest;locating=false;if($('sort').value!=='near'||me){locationStatus('');return render()}
+ const no=()=>{if(request!==locationRequest)return;locating=false;$('sort').value='value';render();locationStatus('Location is off. Showing best value.');};
+ if(!navigator.geolocation)return no();locating=true;updateFilterUI();locationStatus('Finding you…');
+ navigator.geolocation.getCurrentPosition(p=>{if(request!==locationRequest)return;locating=false;me=[p.coords.latitude,p.coords.longitude];active=null;render();locationStatus('Sorted by distance');if(rows[0])show(rows[0].s)},no,{timeout:10000})};
 $('switch').onclick=()=>{const v=document.body.dataset.view==='map'?'list':'map';document.body.dataset.view=v;$('switch').textContent=v==='map'?'Show list':'Show map';if(v==='map'){pins();scrollCard()}};
 addEventListener('hashchange',details);
 render();active=rows.find(r=>Math.abs(r.s.lat-HOME[0])<.012&&Math.abs(r.s.lng-HOME[1])<.015)?.s.id||active;pins();mark();scrollCard();details();
