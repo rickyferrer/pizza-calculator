@@ -88,3 +88,20 @@ gmp-place-details-compact{display:block;width:100%;max-width:none;border:2px sol
  .open #detail{min-width:0}
 }
 @media(max-width:350px){.filters{gap:6px;padding:7px 8px}.mobile-filter-button{padding:0 8px;font-size:13px}.near-button{padding:0}.filters>.seg button{font-size:14px;gap:4px}.filters>.seg svg{width:14px;height:14px}.card2 .cost strong{font-size:22px}}
+
+/* Smaller mobile map carousel and switch, preserving 44px touch targets. */
+@media(max-width:760px){
+ #cards{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);gap:6px;padding:0 12px}
+ .shop.card2{width:302px;max-width:86vw;border-radius:14px}
+ .rate .shop.card2 .row,.shop.card2 .row{min-height:72px;padding:8px 10px 8px 15px;gap:8px}
+ .shop.card2 .txt{gap:2px;font-size:12px;line-height:1.2}
+ .shop.card2 .txt b{font-size:14px;line-height:1.2}
+ .shop.card2 .txt .muted{font-size:11px}
+ .shop.card2 .cost{gap:3px;max-width:43%}
+ .shop.card2 .cost strong{font-size:23px}
+ .shop.card2 .cost .unit{font-size:11px}
+ .shop.card2 .strip{width:5px}
+ #switch{height:44px;min-height:44px;padding:0 18px;bottom:max(12px,env(safe-area-inset-bottom));font-size:14px;line-height:1}
+ #panel{padding-bottom:66px}
+}
+@media(max-width:350px){.shop.card2 .cost strong{font-size:20px}.shop.card2 .txt b{font-size:13px}}
