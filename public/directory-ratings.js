@@ -21,14 +21,13 @@ async function showDirectoryRating(slot){
  if(!slot.isConnected||directoryRatingErrors>=3)return;
  let box=directoryRatingBoxes.get(shop.id);
  if(!box){
-  box=document.createElement('gmp-place-details-compact');box.setAttribute('orientation','horizontal');box.setAttribute('truncation-preferred','');
+  box=document.createElement('gmp-place-details-compact');box.setAttribute('orientation','horizontal');
   box.innerHTML='<gmp-place-details-place-request place="'+esc(shop.placeId)+'"></gmp-place-details-place-request><gmp-place-content-config><gmp-place-rating></gmp-place-rating><gmp-place-attribution light-scheme-color="black"></gmp-place-attribution></gmp-place-content-config>';
-  box.addEventListener('gmp-load',()=>{directoryRatingErrors=0;box.parentElement?.classList.add('rating-loaded')});
-  box.addEventListener('gmp-error',()=>{const parent=box.parentElement;box.remove();parent?.classList.remove('rating-loaded');directoryRatingBoxes.delete(shop.id);directoryRatingErrors++});
+  box.addEventListener('gmp-load',()=>{directoryRatingErrors=0;box.dataset.loaded='true';box.parentElement?.closest('.directory-entry')?.classList.add('rating-loaded')});
+  box.addEventListener('gmp-error',()=>{const parent=box.parentElement?.closest('.directory-entry');box.remove();parent?.classList.remove('rating-loaded');directoryRatingBoxes.delete(shop.id);directoryRatingErrors++});
   directoryRatingBoxes.set(shop.id,box);
  }
- if(box.parentElement!==slot){slot.append(box);if(box.dataset.loaded==='true')slot.classList.add('rating-loaded');}
- box.addEventListener('gmp-load',()=>{box.dataset.loaded='true';},{once:true});
+ if(box.parentElement!==slot){slot.append(box);if(box.dataset.loaded==='true')slot.closest('.directory-entry')?.classList.add('rating-loaded');}
 }
 function watchDirectoryRatings(root){
  if(directoryRatingObserver)directoryRatingObserver.disconnect();
@@ -36,9 +35,9 @@ function watchDirectoryRatings(root){
  if(!('IntersectionObserver' in window))return;
  directoryRatingObserver=new IntersectionObserver(entries=>{
   entries.forEach(e=>{
-   const slot=e.target;clearTimeout(directoryRatingWaits.get(slot));directoryRatingWaits.delete(slot);
+   const slot=e.target.querySelector('[data-rating-ready]')||e.target;clearTimeout(directoryRatingWaits.get(slot));directoryRatingWaits.delete(slot);
    if(e.isIntersecting)directoryRatingWaits.set(slot,setTimeout(()=>{directoryRatingWaits.delete(slot);showDirectoryRating(slot)},500));
   });
  },{threshold:.5});
- root.querySelectorAll('[data-rating-ready]').forEach(slot=>directoryRatingObserver.observe(slot));
+ root.querySelectorAll('[data-rating-ready]').forEach(slot=>{if(directoryRatingBoxes.get(slot.dataset.ratingShop)?.dataset.loaded==='true')showDirectoryRating(slot);else directoryRatingObserver.observe(slot.closest('.directory-entry')||slot);});
 }
