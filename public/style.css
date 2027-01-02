@@ -167,11 +167,11 @@ body.app.open .index-intro,body.app.open .filters{display:none!important}
 /* A single directory heading: Google renders the name and rating together once loaded.
    Keep the original name and review link as fallbacks, and always expose the local detail link. */
 #dir .grid .directory-entry{gap:5px;padding:13px 12px 14px;min-width:0}
-.directory-heading{width:100%;min-width:0}
+.directory-heading{position:relative;width:100%;min-width:0}
 .directory-heading .directory-name{display:block;font:900 16px/1.25 var(--wide)}
 .directory-entry .directory-rating{margin:0;min-height:0}
 .directory-entry .directory-rating:empty{display:none}
-.directory-entry:not(.rating-loaded) .directory-rating{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.directory-entry:not(.rating-loaded) .directory-rating{position:absolute;inset:0 0 auto;width:100%;height:auto;visibility:hidden;pointer-events:none}
 .directory-entry.rating-loaded .directory-name{display:none}
 .directory-entry.rating-loaded .directory-rating-fallback{display:none}
 .directory-entry .directory-rating gmp-place-details-compact{
