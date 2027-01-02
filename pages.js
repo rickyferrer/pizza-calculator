@@ -45,7 +45,7 @@ ${share(title,desc,u,type)}
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/map.css">
 ${extra}<script src="/ga.js" async></script></head><body>
 <header class="slim"><div class="brand"><a href="/"><img src="/icon.svg?v=3" alt="">Brooklyn Pizza Index</a></div><nav><a href="/">Map</a><a href="/best-value-pizza-brooklyn">Rankings</a><a href="/calculator">Calculator</a><a href="/directory">Directory</a></nav></header>
-${mobileHeader(u)}<main class="page">${body}</main>${foot}<script src="/mobile-nav.js" defer></script></body></html>`;
+${mobileHeader(u)}<main class="page${u.startsWith('/shops/')?' shop-page':''}">${body}</main>${foot}<script src="/mobile-nav.js" defer></script></body></html>`;
  const urls=[['/',ISO],['/best-value-pizza-brooklyn',ISO],['/directory',ISO],['/calculator',ISO]];
 
  // one page per shop
