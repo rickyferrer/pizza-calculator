@@ -12,7 +12,7 @@ function wireShopDetail(root){
  if(plan){
   const q=s=>plan.querySelector(s),people=q('[data-plan-people]'),pie=q('[data-plan-pie]'),appetite=q('[data-plan-appetite]');
   function update(){const p=pie.selectedOptions[0],n=Math.max(1,Math.min(50,Math.floor(Number(people.value)||1))),count=Math.ceil(n*Number(appetite.value)/Number(p.dataset.area)),total=count*Number(p.dataset.price);
-   q('[data-plan-count]').textContent=count+' '+(count===1?'pie':'pies');q('[data-plan-total]').textContent=usd(total);q('[data-plan-person]').textContent=usd(total/n)+' per person';q('[data-plan-source]').textContent=p.dataset.source+' · Estimated servings; excludes taxes, fees and tip.';}
+   q('[data-plan-count]').textContent=count+' '+(count===1?'pie':'pies');q('[data-plan-total]').textContent=usd(total);q('[data-plan-person]').textContent=usd(total/n)+' per person';q('[data-plan-source]').textContent='Estimated servings; excludes taxes, fees and tip.';}
   people.oninput=pie.onchange=appetite.onchange=update;people.onchange=()=>{people.value=Math.max(1,Math.min(50,Math.floor(Number(people.value)||1)));update()};update();
  }
  const jump=root.querySelector('[data-compare-jump]');
