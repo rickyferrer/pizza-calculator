@@ -73,3 +73,65 @@ main{max-width:1100px;margin:auto;padding:24px 20px 60px}.bar,.fields{display:fl
 #detail a,.shop-page a,.mobile-menu-panel a{text-decoration:none}
 #detail a:not(.btn):not([data-tip]),.shop-page a:not(.btn):not([data-tip]),.menu-meta a{font-weight:700}
 #detail a[x-apple-data-detectors],.shop-page a[x-apple-data-detectors]{text-decoration:none!important;color:inherit!important;font-weight:inherit!important}
+
+/* Shared shop-detail design (map panel and canonical restaurant pages). */
+body.app.open .index-intro,body.app.open .filters{display:none!important}
+.shop-detail-content{padding:16px 20px 26px;min-width:0}
+.shop-page .shop-detail-content{padding:0}
+.shop-detail-content .detail-name{font-size:clamp(25px,6vw,40px);padding:0;margin:9px 0 8px;line-height:1.12;overflow-wrap:anywhere}
+.shop-detail-content .detail-address,.shop-detail-content .detail-styles{font-size:14px;color:#555;margin:3px 0;line-height:1.35}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.detail-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shop-detail-content .detail-back,.shop-detail-content .detail-share{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:44px;background:transparent;border:0;color:var(--ink);padding:0;font-weight:700;text-decoration:none}
+.shop-detail-content .detail-share{width:44px;border:2px solid var(--ink);border-radius:50%}
+.shop-detail-content .detail-hero{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:12px;margin:16px 0 12px;padding:16px;min-height:0;align-items:center}
+.detail-hero>svg{max-width:100%;height:auto}
+.detail-hero>div{min-width:0;gap:5px}
+.detail-hero strong{font-size:clamp(29px,8vw,42px)}
+.detail-hero .hero-item{font-size:13px;font-weight:700}
+.detail-hero .hero-source{grid-column:1/-1;background:var(--paper);color:var(--ink);border-radius:9px;padding:9px 10px;font-size:12px;line-height:1.35;margin:0!important}
+.detail-hero>div:only-child{grid-column:1/-1}
+.detail-unpriced{border:2px solid var(--ink);border-radius:var(--r);padding:16px;margin:16px 0;background:var(--butter)}
+.detail-order{display:grid;gap:8px;margin:14px 0 10px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap}
+.detail-action{display:flex;flex:1 1 85px;align-items:center;justify-content:center;gap:6px;min-height:46px;border:2px solid var(--ink);border-radius:12px;padding:7px;font-size:13px;font-weight:700;text-decoration:none;background:var(--paper)}
+.value-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 6px}
+.value-stats>div{border:2px solid var(--ink);border-radius:14px;padding:12px 10px;background:var(--butter);min-width:0}
+.value-stats>div:nth-child(2n){background:var(--sky)}
+.value-stats strong,.planner-result strong{display:block;font:900 clamp(19px,4.5vw,25px)/1.15 var(--wide);overflow-wrap:anywhere}
+.value-stats span{display:block;font-size:12px;margin-top:4px;line-height:1.25}
+.detail-small{font-size:12px;color:#555;line-height:1.4;margin:6px 0}
+.shop-section{border-top:2px solid var(--ink);padding-top:16px;margin-top:20px;scroll-margin-top:10px}
+.shop-detail-content .shop-section>h2,.shop-detail-content .shop-section>h3{font-size:19px;margin:0 0 10px;padding:0}
+.detail-menu-list,.detail-compare-list{list-style:none;margin:0;padding:0}
+.detail-menu-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid #bcbcbc;font-size:14px}
+.detail-menu-list li:last-child{border-bottom:0}
+.detail-menu-list li>span:last-child{text-align:right;flex:none}
+.detail-menu-list small,.detail-compare-list small{display:block;font-size:12px;color:#555}
+.shop-planner{border:2px solid var(--ink);border-radius:16px;padding:12px;display:grid;gap:12px;background:var(--paper)}
+.shop-planner label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;min-width:0}
+.shop-planner input,.shop-planner select{width:100%;min-width:0}
+.planner-controls,.planner-result{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.planner-result{border-top:2px solid var(--ink);padding-top:12px}
+.planner-result>div:last-child{text-align:right}
+.planner-result small{display:block;font-size:12px;color:#555}
+.planner-result strong{margin:4px 0}
+.compare-current{background:#f1f1f1;border-radius:9px;padding:9px;font-size:13px;margin:10px 0}
+.detail-compare-list li{border-bottom:1px solid #bcbcbc}
+.detail-compare-list li:last-child{border-bottom:0}
+.detail-compare-list a{display:flex;align-items:center;gap:9px;padding:12px 0;text-decoration:none;min-height:58px}
+.compare-pie{width:48px;flex:none;display:flex;justify-content:center;align-items:center;color:var(--basil)}
+.compare-pie svg{max-width:100%;height:auto;fill:var(--butter);stroke:var(--ink);stroke-width:1}
+.compare-name{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.compare-cost{flex:none;text-align:right}
+.detail-disclosure{border-top:2px solid var(--ink);margin:18px 0 0}
+.detail-disclosure>summary{padding:16px 0}
+.detail-disclosure .fix{margin-top:12px}
+.detail-disclosure .ask{margin:12px 0}
+.detail-tip{border-top:1px solid #bcbcbc;padding-top:14px;margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#555}
+.detail-tip .btn{min-height:44px;font-size:13px;padding:0 14px}
+.detail-pick{font-size:13px}
+.shop-detail-content #google{padding:0;margin:8px 0}
+.shop-detail-content #google:empty{display:none}
+@media(max-width:760px){.shop-detail-content{padding:12px 16px 26px}.shop-page{padding:16px}.detail-hero>svg{width:auto;max-width:100px}.shop-detail-content .detail-hero{padding:13px;gap:10px}.detail-hero strong{font-size:34px}.detail-styles{margin-bottom:8px}.detail-actions{gap:6px}.detail-action{gap:4px;padding:6px}.detail-action .detail-icon{width:17px;height:17px}}
+@media(max-width:350px){.shop-detail-content{padding-inline:12px}.detail-hero>svg{max-width:80px}.detail-action{flex-basis:75px;font-size:12px}}
