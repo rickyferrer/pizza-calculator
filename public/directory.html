@@ -9,11 +9,11 @@
 <header class="poster"><div class="brand"><a href="/"><span>Brooklyn </span><span>Pizza </span><span>Index</span></a></div><nav><a href="/">Map</a><a href="/calculator">Calculator</a><a href="/directory" aria-current="page">Directory</a></nav></header>
 <main><h1 class="dirh">Brooklyn pizza directory</h1><div class="bar"><input id="q" type="search" placeholder="Search name or street" aria-label="Search"><select id="style" aria-label="Style"></select></div>
 <p id="count" class="muted"><!--COUNT--></p><div id="dir"><!--DIR--></div></main><!--FOOT-->
-<script src="/data.js"></script><script src="/calc.js"></script><script>
+<script src="/data.js"></script><script src="/calc.js"></script><script src="/maps-config.js"></script><script src="/directory-ratings.js"></script><script>
 const $=id=>document.getElementById(id);
 $('style').innerHTML='<option value="">All styles</option>'+[...new Set(SHOPS.flatMap(s=>s.styles))].sort().map(v=>`<option>${v}</option>`).join('');
 function render(){const q=$('q').value.trim().toLowerCase(),st=$('style').value;
  const list=SHOPS.filter(s=>(!st||s.styles.includes(st))&&(s.name+' '+s.address+' '+s.hood).toLowerCase().includes(q)).sort((a,b)=>a.hood.localeCompare(b.hood)||a.name.localeCompare(b.name));
- $('count').textContent=`${list.length} shops`;$('dir').innerHTML=dirHtml(list)}
+ $('count').textContent=`${list.length} shops`;$('dir').innerHTML=dirHtml(list);watchDirectoryRatings($('dir'))}
 $('q').oninput=$('style').onchange=render;render();
 </script></body></html>
