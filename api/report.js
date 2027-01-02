@@ -1,6 +1,6 @@
 // Saves one "wrong price?" report to the private Blob store. No names, emails or addresses are kept.
 const fs=require('fs'),path=require('path');
-const {slug}=require('../public/calc.js');
+const {shopId}=require('../public/calc.js');
 function shops(){const w={};new Function('window',fs.readFileSync(path.join(process.cwd(),'public/data.js'),'utf8'))(w);return w.SHOPS}
 const recent=new Map();
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u001f]+/g,' ').trim().slice(0,n);
@@ -11,7 +11,7 @@ module.exports=async(req,res)=>{
  let b=req.body;try{if(typeof b==='string')b=JSON.parse(b)}catch(e){b=null}
  if(!b||typeof b!=='object')return res.status(400).json({error:'bad request'});
  if(b.website)return res.status(200).json({ok:true}); // bots fill the hidden field
- const s=shops().find(x=>slug(x.name)===b.shop),item=clean(b.item,60),size=clean(b.size,30),price=b.price===''||b.price==null?null:Number(b.price);
+ const s=shops().find(x=>shopId(x)===b.shop),item=clean(b.item,60),size=clean(b.size,30),price=b.price===''||b.price==null?null:Number(b.price);
  if(!s)return res.status(400).json({error:'unknown shop'});
  if(price!==null&&!(price>0&&price<=200))return res.status(400).json({error:'price out of range'});
  if(price===null&&!size)return res.status(400).json({error:'price or size needed'});
@@ -21,7 +21,7 @@ module.exports=async(req,res)=>{
  try{
   const {put}=await import('@vercel/blob');
   const at=new Date().toISOString();
-  await put(`reports/${at.slice(0,10)}/${slug(s.name)}.json`,JSON.stringify({shop:s.name,item,price,size,at}),{access:'private',addRandomSuffix:true,contentType:'application/json'});
+  await put(`reports/${at.slice(0,10)}/${shopId(s)}.json`,JSON.stringify({shop:s.name,shopId:shopId(s),locationId:s.locationId,brandId:s.brandId,item,price,size,at}),{access:'private',addRandomSuffix:true,contentType:'application/json'});
   res.status(200).json({ok:true});
  }catch(e){console.error('report failed',e.message);res.status(502).json({error:'could not save'})}
 };
