@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const SRC={shop:'Shop menu',third:'Third party',estimate:'Estimate'},HOME=[40.6965,-73.9935],phone=matchMedia('(max-width:760px)');
 $('legend').open=!phone.matches;
 let mode='pie',active=null,me=null,rows=[],shown=null;
-for(const s of SHOPS)s.id=slug(s.name);
+// Explicit, stable location URL IDs are supplied by data.js.
 for(const [id,all,vals] of [['style','All styles',SHOPS.flatMap(s=>s.styles)],['hood','All of Brooklyn',SHOPS.map(s=>s.hood)]])
  $(id).innerHTML=`<option value="">${all}</option>`+[...new Set(vals)].sort().map(v=>`<option>${esc(v)}</option>`).join('');
 if(SHOPS.some(s=>s.pick))$('pickwrap').hidden=false;
