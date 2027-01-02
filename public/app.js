@@ -8,7 +8,7 @@ for(const [id,all,vals] of [['style','All styles',SHOPS.flatMap(s=>s.styles)],['
 if(SHOPS.some(s=>s.pick))$('pickwrap').hidden=false;
 const badge=s=>s.pick?' <span class="pick">Worth it</span>':'';
 const miles=s=>{if(!me)return null;const r=Math.PI/180,x=(s.lng-me[1])*r*Math.cos((s.lat+me[0])*r/2),y=(s.lat-me[0])*r;return 3959*Math.hypot(x,y)};
-const feeds=sq=>Math.max(1,Math.round(sq/110));
+const feeds=servingCount;
 function row(s){
  const mi=miles(s);
  if(mode==='pie'){
@@ -20,7 +20,7 @@ function row(s){
 const tier=r=>mode==='pie'?(r.c<10?0:r.c<14?1:2):(r.price<3.5?0:r.price<4?1:2);
 const unit=r=>r.c==null?'':`<span class="unit">${ct(r.c)} per sq in</span>`;
 const sourceLabel=r=>r.src==='shop'?'Shop menu':r.src==='estimate'?'Estimated size':'Outside listing';
-const body=(r,i)=>`<span class="strip t${tier(r)}" aria-hidden="true"></span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span><span class="price-origin ${esc(r.src)}">${sourceLabel(r)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}</span>`;
+const body=(r,i)=>`<span class="strip t${tier(r)}" aria-hidden="true"></span><span class="txt"><b>${i+1}. ${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}${r.mi!=null?` · ${r.mi.toFixed(1)} mi`:''}</span><span>${esc(r.line)}</span></span><span class="cost"><strong>${usd(r.price)}</strong>${unit(r)}</span>`;
 function compute(){
  const by={value:(a,b)=>mode==='pie'?a.c-b.c:a.price-b.price,price:(a,b)=>a.price-b.price,near:(a,b)=>(a.mi??0)-(b.mi??0)}[$('sort').value];
  const all=SHOPS.filter(s=>(!$('style').value||s.styles.includes($('style').value))&&(!$('hood').value||s.hood===$('hood').value)&&(!$('picks').checked||s.pick)).map(row);
@@ -34,7 +34,7 @@ function render(fit){
   (rest.length?`<li><details${rows.length?'':' open'}><summary>${rest.length} more ${rest.length===1?'shop':'shops'} we can't compare yet</summary>${rest.map(r=>`<div class="shop" data-shop="${r.s.id}"><a class="row plain" href="/shops/${r.s.id}" data-id="${r.s.id}"><span class="txt"><b>${esc(r.s.name)}${badge(r.s)}</b><span class="muted">${esc(r.s.hood)}</span>${mode==='pie'&&r.s.priceText?`<span>${esc(r.s.priceText)}</span>`:''}</span></a><div class="gr"></div></div>`).join('')}</details></li>`:'')||'<li class="empty">Nothing matches. Loosen a filter.</li>';
  $('cards').innerHTML=rows.map((r,i)=>`<div class="shop card2" data-shop="${r.s.id}"><button class="row" data-id="${r.s.id}">${body(r,i)}</button></div>`).join('');
  const L3=mode==='pie'?['Under 10¢','10 to 14¢','Over 14¢']:['Under $3.50','$3.50 to $4','$4 and up'];
- $('keys').innerHTML=`<b>${mode==='pie'?'Pin: pie price. Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}<span><i class="dash"></i>Not from shop menu</span>`;
+ $('keys').innerHTML=`<b>${mode==='pie'?'Pin: pie price. Color: cost per sq in':'Pin and color: slice price'}</b>${L3.map((t,i)=>`<span><i class="t${i}"></i>${t}</span>`).join('')}`;
  if(!rows.some(r=>r.s.id===active))active=rows[0]?.s.id||null;
  if(fit)fitAll();
  pins();mark();scrollCard();watch()}
@@ -67,7 +67,7 @@ function pins(){
   if(!inView(r.s,.2))return;
   const p=xy(r.s),w=usd(r.price).length*9+20,on=r.s.id===active;
   const free=on||!used.some(q=>Math.abs(q.x-p.x)<(q.w+w)/2+2&&Math.abs(q.y-p.y)<30);if(free)used.push({x:p.x,y:p.y,w});
-  add(r.s,p,free?usd(r.price):'',`t${tier(r)}${r.src!=='shop'?' dash':''}${Array.isArray(r.size)?' square':''}${on?' on':''}${free?'':' dot'}`,free?[w,28]:[18,18],on?2000:free?1000-i:-i,`${r.s.name}, ${usd(r.price)}${r.c!=null?', '+ct(r.c)+' per square inch':''}`)})}
+  add(r.s,p,free?usd(r.price):'',`t${tier(r)}${Array.isArray(r.size)?' square':''}${on?' on':''}${free?'':' dot'}`,free?[w,28]:[18,18],on?2000:free?1000-i:-i,`${r.s.name}, ${usd(r.price)}${r.c!=null?', '+ct(r.c)+' per square inch':''}`)})}
 function mark(){document.querySelectorAll('.shop').forEach(b=>b.classList.toggle('on',b.dataset.shop===active))}
 // On phones the card covers the bottom of the map, so a pin down there counts as hidden.
 function covered(s){const b=phone.matches&&map.getBounds();if(!b)return false;const n=b.getNorthEast().lat(),w=b.getSouthWest().lat();return s.lat<w+(n-w)*.42}
