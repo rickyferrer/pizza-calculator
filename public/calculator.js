@@ -5,8 +5,8 @@ $('checked').textContent=CHECKED;
 const shops=()=>SHOPS.filter(s=>(!$('style').value||s.styles.includes($('style').value))&&(!$('hood').value||s.hood===$('hood').value));
 const pies=s=>s.pies.filter(p=>!$('style').value||p.style===$('style').value).map(p=>({...p,sq:area(p.size)}));
 function plan(){
- const need=Math.max(1,+$('people').value||1)*+$('appetite').value;
- const o=shops().flatMap(s=>pies(s).map(p=>{const q=Math.ceil(need/p.sq);return{s,p,q,total:q*p.price}})).sort((a,b)=>a.total-b.total);
+ const people=Math.max(1,Math.min(50,Math.floor(Number($('people').value)||1))),appetite=Number($('appetite').value);
+ const o=shops().flatMap(s=>pies(s).map(p=>{const q=pizzaQuantity(p.sq,people,appetite);return{s,p,q,total:q*p.price}})).sort((a,b)=>a.total-b.total);
  const seen=new Set(),top=o.filter(x=>!seen.has(x.s.locationId)&&seen.add(x.s.locationId)).slice(0,3);
  $('plan').innerHTML=top.length?'<ol>'+top.map(x=>`<li><b><a href="/shops/${shopId(x.s)}">${esc(x.s.name)}</a></b> (${esc(x.s.hood)} · ${esc(x.s.address)}): ${x.q} × ${esc(x.p.label)} (${sizeText(x.p.size)}), <b>$${x.total.toFixed(2)}</b></li>`).join('')+'</ol>':'<p>No measured pies match these filters yet.</p>'}
 function own(){
