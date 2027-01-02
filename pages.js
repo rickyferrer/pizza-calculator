@@ -1,7 +1,7 @@
 // Writes the pages search engines and AI tools read: one per shop, one per neighborhood, a best-value answer page,
 // plus the lists inside the map and directory, the sitemap and robots.txt. Everything comes from data.js.
 const fs=require('fs'),path=require('path');
-const {TIP,tipHtml,unpriced,reportForm,area,cents,sizeText,slug,shopId,esc,usd,ct,pic,best,dirHtml}=require('./public/calc.js');
+const {TIP,tipHtml,unpriced,reportForm,area,cents,sizeText,slug,shopId,esc,usd,ct,pic,best,dirHtml,detailBody}=require('./public/calc.js');
 const SITE='https://bkpizzaindex.com',NAME='Brooklyn Pizza Index';
 module.exports=(out,SHOPS,CHECKED)=>{
  const seenIds=new Set(),seenLocations=new Set();
@@ -45,7 +45,7 @@ ${share(title,desc,u,type)}
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/map.css">
 ${extra}<script src="/ga.js" async></script></head><body>
 <header class="slim"><div class="brand"><a href="/"><img src="/icon.svg?v=3" alt="">Brooklyn Pizza Index</a></div><nav><a href="/">Map</a><a href="/best-value-pizza-brooklyn">Rankings</a><a href="/calculator">Calculator</a><a href="/directory">Directory</a></nav></header>
-${mobileHeader(u)}<main class="page${u.startsWith('/shops/')?' shop-page':''}">${body}</main>${foot}<script src="/mobile-nav.js" defer></script></body></html>`;
+${mobileHeader(u)}<main class="page${u.startsWith('/shops/')?' shop-page':''}">${body}</main>${u.startsWith('/shops/')?foot.replace(tipHtml('footer'),''):foot}<script src="/mobile-nav.js" defer></script></body></html>`;
  const urls=[['/',ISO],['/best-value-pizza-brooklyn',ISO],['/directory',ISO],['/calculator',ISO]];
 
  // one page per shop
@@ -61,15 +61,7 @@ ${mobileHeader(u)}<main class="page${u.startsWith('/shops/')?' shop-page':''}">$
   const pies=s.pies.map(p=>({...p,c:cents(p.price,area(p.size))})).sort((x,y)=>x.c-y.c);
   const unsure=(b&&b.src!=='shop')||(!b&&s.slice&&s.slice.src!=='shop');
   const menu=[...s.pies.filter(p=>p.src==='shop').map(p=>({n:`${p.label}, ${sizeText(p.size)}`,p:p.price})),...(s.slice?.src==='shop'?[{n:'Plain slice',p:s.slice.price}]:[])];
-  const body=`<p class="crumbs">${A('/directory','Brooklyn pizza')} › ${hoodLink}</p><h1>${esc(s.name)}</h1><p class="muted">${esc(s.address)}, ${esc(s.hood)}, Brooklyn · ${s.styles.map(esc).join(', ')}</p>
-${b?`<div class="hero t${tier(b.c)}">${pic(b.size,5.6)}<div><strong>${usd(b.price)}</strong><b>${ct(b.c)} per sq in</b><span>${esc(b.label)}, ${sizeText(b.size)}</span><span>Feeds about ${Math.max(1,Math.round(b.sq/110))}</span></div></div>`:''}
-<p class="lead">${esc(facts)}</p>${unsure?'<p class="muted">This price comes from a delivery app or outside listing, not the shop\'s own menu. Check before you go.</p>':''}
-<div class="acts"><a class="btn" href="/#${shopId(s)}">See it on the map</a>${(s.order||[]).slice(0,1).map(([n,o])=>`<a class="btn alt" rel="noopener" target="_blank" href="${esc(o)}">${n.startsWith('Shop')?'Order from the shop':'Order on '+esc(n)}</a>`).join('')}${s.phone?`<a class="btn alt" href="tel:+1${s.phone.replace(/\D/g,'')}">Call ${esc(s.phone)}</a>`:''}</div>
-${unpriced(s)?reportForm(s).replace(/h3>/g,'h2>')+'<script src="/report.js" defer></script>':''}
-${pies.length||s.slice?`<h2>Prices</h2><div class="tablewrap"><table><tr><th>What</th><th class="num">Price</th><th class="num">Per sq in</th><th>Source</th></tr>${pies.map(p=>`<tr><td>${esc(p.label)}, ${sizeText(p.size)}</td><td class="num"><b>${usd(p.price)}</b></td><td class="num">${ct(p.c)}</td><td>${src(p.src)}</td></tr>`).join('')}${s.slice?`<tr><td>Plain slice</td><td class="num"><b>${usd(s.slice.price)}</b></td><td class="num">–</td><td>${src(s.slice.src)}</td></tr>`:''}</table></div>`:''}
-${s.priceText&&(b||s.slice)?`<p>Also seen: ${esc(s.priceText)}.</p>`:''}<p class="muted">${useful(s)?`Checked ${CHECKED}.`:''}${s.note?' '+esc(s.note):''}${s.url?` <a rel="noopener" target="_blank" href="${esc(s.url)}">Price source</a>`:''}</p>
-<h2>Where</h2><p>${esc(s.address)}, Brooklyn, NY<br><a rel="noopener" target="_blank" href="https://www.google.com/maps/dir/?api=1&amp;destination=${q}">Directions</a> · <a rel="noopener" target="_blank" href="https://www.google.com/maps/search/?api=1&amp;query=${q}">Google reviews</a></p>
-${near.length?`<h2>More pizza in ${esc(s.hood)}</h2><ul class="links">${near.map(x=>{const y=best(x);return`<li>${A(url(x),x.name)}<span>${y?`<b>${usd(y.price)}</b> · ${ct(y.c)}`:x.slice?`<b>${usd(x.slice.price)}</b> slice`:''}</span></li>`}).join('')}</ul>`:''}`;
+  const body=detailBody(s,SHOPS,CHECKED)+'<script src="/calc.js" defer></script><script src="/report.js" defer></script><script src="/shop-detail.js" defer></script>';
   write(`shops/${shopId(s)}.html`,page({title,desc:facts.length>155?facts.slice(0,facts.lastIndexOf(' ',152))+'…':facts,u,body,noindex:!useful(s),
    extra:ld({'@type':'Restaurant','@id':SITE+u+'#restaurant',url:SITE+u,identifier:s.locationId,name:s.name,servesCuisine:'Pizza',address:{'@type':'PostalAddress',streetAddress:s.address,addressLocality:'Brooklyn',addressRegion:'NY',addressCountry:'US'},geo:{'@type':'GeoCoordinates',latitude:s.lat,longitude:s.lng},...(s.phone?{telephone:'+1-'+s.phone.replace(/\D/g,'').replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3')}:{}),
     ...(menu.length?{hasMenu:{'@type':'Menu',hasMenuItem:menu.map(m=>({'@type':'MenuItem',name:m.n,offers:{'@type':'Offer',price:m.p.toFixed(2),priceCurrency:'USD'}}))}}:{})})
