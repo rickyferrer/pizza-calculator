@@ -157,3 +157,9 @@ body.app.open .index-intro,body.app.open .filters{display:none!important}
  .mobile-menu-panel .menu-meta{padding-bottom:22px}
 }
 @media(max-width:350px){.mobile-menu[open] .menu-word{display:none}}
+
+/* Directory ratings use the Google Places UI Kit, with a simple link fallback. */
+.directory-rating{width:100%;margin-top:3px;min-width:0}
+.directory-rating-fallback{font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.directory-rating.rating-loaded .directory-rating-fallback{display:none}
+.directory-rating gmp-place-details-compact{display:block;width:100%;max-width:100%;border:0;border-radius:0;background:transparent;color-scheme:light;--gmp-mat-color-surface:transparent;--gmp-mat-color-on-surface:#17120e;--gmp-mat-color-primary:#17120e;--gmp-mat-color-secondary-container:#f5c33b;--gmp-mat-color-on-secondary-container:#17120e;--gmp-mat-font-family:"DM Sans",sans-serif;--gmp-mat-font-body-small:700 15px/1.2 "DM Sans",sans-serif;--gmp-mat-font-title-small:500 12px/1.2 "DM Sans",sans-serif}
