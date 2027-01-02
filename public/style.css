@@ -135,3 +135,12 @@ body.app.open .index-intro,body.app.open .filters{display:none!important}
 .shop-detail-content #google:empty{display:none}
 @media(max-width:760px){.shop-detail-content{padding:12px 16px 26px}.shop-page{padding:16px}.detail-hero>svg{width:auto;max-width:100px}.shop-detail-content .detail-hero{padding:13px;gap:10px}.detail-hero strong{font-size:34px}.detail-styles{margin-bottom:8px}.detail-actions{gap:6px}.detail-action{gap:4px;padding:6px}.detail-action .detail-icon{width:17px;height:17px}}
 @media(max-width:350px){.shop-detail-content{padding-inline:12px}.detail-hero>svg{max-width:80px}.detail-action{flex-basis:75px;font-size:12px}}
+
+/* Align the map detail header with the shared content gutter. */
+#detail .shop-detail-content .detail-name,#detail .shop-detail-content #close{padding:0}
+#detail .shop-detail-content .detail-name{font-size:clamp(25px,6vw,40px);margin:9px 0 8px;line-height:1.12}
+#detail .shop-detail-content .detail-address,#detail .shop-detail-content .detail-styles{margin:3px 0}
+.shop-detail-content .detail-top{padding:0;margin:0}
+.shop-detail-content .detail-hero{display:block;text-align:left;padding:16px 18px}
+.shop-detail-content .detail-hero>div{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+@media(max-width:760px){.shop-detail-content .detail-hero{padding:14px 16px}}
