@@ -31,12 +31,12 @@ module.exports=(out,SHOPS,CHECKED)=>{
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex?'<meta name="robots" content="noindex,follow">':`<link rel="canonical" href="${SITE}${u}">`}
-<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://use.typekit.net/ajk5kmr.css"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 ${share(title,desc,u,type)}
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/map.css">
 ${extra}<script src="/ga.js" async></script></head><body>
-<header class="slim"><div class="brand"><a href="/"><img src="/icon.svg?v=2" alt="">Brooklyn Pizza Index</a></div><nav><a href="/">Map</a><a href="/calculator">Calculator</a><a href="/directory">Directory</a></nav></header>
+<header class="slim"><div class="brand"><a href="/"><img src="/icon.svg?v=3" alt="">Brooklyn Pizza Index</a></div><nav><a href="/">Map</a><a href="/calculator">Calculator</a><a href="/directory">Directory</a></nav></header>
 <main class="page">${body}</main>${foot}</body></html>`;
  const urls=[['/',ISO],['/best-value-pizza-brooklyn',ISO],['/directory',ISO],['/calculator',ISO]];
 
