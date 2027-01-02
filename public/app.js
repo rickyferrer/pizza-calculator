@@ -40,7 +40,7 @@ function render(fit){
  pins();mark();scrollCard();watch()}
 /* map: Google base map, our own pins. This key runs in the browser, so it is public by design:
    it must stay locked to our web addresses, and to Maps JavaScript API and Places UI Kit, in Google Cloud. */
-const MAPS_KEY='AIzaSyCPzy_haEKixv7Jf0mIGbsRZDbRLCf8yPs';
+// MAPS_KEY is loaded by maps-config.js.
 let map=null,layer=null,over=null,mapsUp;const mapsReady=new Promise(r=>mapsUp=r);
 window.gm_authFailure=()=>{$('map').innerHTML='<p class="nomap">The map isn\'t loading right now. The list still works.</p>';map=null;document.body.classList.remove('rate')};
 window.startMap=()=>{const G=google.maps;mapsUp();
