@@ -7,15 +7,14 @@ for(const [id,all,vals] of [['style','All styles',SHOPS.flatMap(s=>s.styles)],['
  $(id).innerHTML=`<option value="">${all}</option>`+[...new Set(vals)].sort().map(v=>`<option>${esc(v)}</option>`).join('');
 if(SHOPS.some(s=>s.pick))$('pickwrap').hidden=false;
 const badge=s=>s.pick?' <span class="pick">Worth it</span>':'';
-const ok=src=>!$('shoponly').checked||src==='shop';
 const miles=s=>{if(!me)return null;const r=Math.PI/180,x=(s.lng-me[1])*r*Math.cos((s.lat+me[0])*r/2),y=(s.lat-me[0])*r;return 3959*Math.hypot(x,y)};
 const feeds=sq=>Math.max(1,Math.round(sq/110));
 function row(s){
  const mi=miles(s);
  if(mode==='pie'){
-  const p=s.pies.filter(p=>ok(p.src)&&(!$('style').value||p.style===$('style').value)).map(p=>({...p,sq:area(p.size)})).sort((a,b)=>$('sort').value==='price'?a.price-b.price||b.sq-a.sq:a.price/a.sq-b.price/b.sq)[0];
+  const p=s.pies.filter(p=>!$('style').value||p.style===$('style').value).map(p=>({...p,sq:area(p.size)})).sort((a,b)=>$('sort').value==='price'?a.price-b.price||b.sq-a.sq:a.price/a.sq-b.price/b.sq)[0];
   return p?{s,mi,price:p.price,c:cents(p.price,p.sq),size:p.size,src:p.src,line:`${p.label}, ${sizeText(p.size)}`}:{s,mi,price:null}}
- const sl=s.slice;if(!sl||!ok(sl.src))return{s,mi,price:null};
+ const sl=s.slice;if(!sl)return{s,mi,price:null};
  const r=s.pies.find(p=>!Array.isArray(p.size));
  return{s,mi,price:sl.price,c:r?cents(sl.price,area(r.size)/8):null,size:null,src:sl.src,line:r?`If 1/8 of ${[11,18].includes(r.size)?'an':'a'} ${r.size}-inch pie`:'Size unknown'}}
 const tier=r=>mode==='pie'?(r.c<10?0:r.c<14?1:2):(r.price<3.5?0:r.price<4?1:2);
@@ -118,7 +117,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');
 $('list').addEventListener('mouseover',e=>{if(phone.matches)return;const b=e.target.closest('.row[data-id]');if(b&&b.dataset.id!==active&&rows.some(r=>r.s.id===b.dataset.id)){active=b.dataset.id;pins();mark()}});
 $('cards').addEventListener('scroll',()=>{if(Date.now()<quiet||!$('cards').clientWidth)return;clearTimeout(scrollCard.t);scrollCard.t=setTimeout(()=>{const c=$('cards');if(!c.clientWidth)return;const mid=c.scrollLeft+c.clientWidth/2,i=[...c.children].findIndex(x=>x.offsetLeft+x.offsetWidth+6>mid),r=rows[i];if(r&&r.s.id!==active){active=r.s.id;show(r.s);pins();mark()}},90)});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));render(true)});
-$('style').onchange=$('hood').onchange=$('shoponly').onchange=$('picks').onchange=()=>render(true);
+$('style').onchange=$('hood').onchange=$('picks').onchange=()=>render(true);
 $('sort').onchange=()=>{if($('sort').value!=='near'||me)return render();
  const no=()=>{$('sort').value='value';render();$('count').textContent='Location is off, so showing best value'};
  if(!navigator.geolocation)return no();$('count').textContent='Finding you…';
