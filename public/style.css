@@ -163,3 +163,38 @@ body.app.open .index-intro,body.app.open .filters{display:none!important}
 .directory-rating-fallback{font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
 .directory-rating.rating-loaded .directory-rating-fallback{display:none}
 .directory-rating gmp-place-details-compact{display:block;width:100%;max-width:100%;border:0;border-radius:0;background:transparent;color-scheme:light;--gmp-mat-color-surface:transparent;--gmp-mat-color-on-surface:#17120e;--gmp-mat-color-primary:#17120e;--gmp-mat-color-secondary-container:#f5c33b;--gmp-mat-color-on-secondary-container:#17120e;--gmp-mat-font-family:"DM Sans",sans-serif;--gmp-mat-font-body-small:700 15px/1.2 "DM Sans",sans-serif;--gmp-mat-font-title-small:500 12px/1.2 "DM Sans",sans-serif}
+
+/* A single directory heading: Google renders the name and rating together once loaded.
+   Keep the original name and review link as fallbacks, and always expose the local detail link. */
+#dir .grid .directory-entry{gap:5px;padding:13px 12px 14px;min-width:0}
+.directory-heading{width:100%;min-width:0}
+.directory-heading .directory-name{display:block;font:900 16px/1.25 var(--wide)}
+.directory-entry .directory-rating{margin:0;min-height:0}
+.directory-entry .directory-rating:empty{display:none}
+.directory-entry:not(.rating-loaded) .directory-rating{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.directory-entry.rating-loaded .directory-name{display:none}
+.directory-entry.rating-loaded .directory-rating-fallback{display:none}
+.directory-entry .directory-rating gmp-place-details-compact{
+ font-size:14px;
+ --gmp-mat-font-title-small:900 16px/1.25 var(--wide);
+ --gmp-mat-font-body-small:600 13px/1.3 "DM Sans",sans-serif;
+ --gmp-mat-spacing-extra-small:3px;
+ --gmp-mat-spacing-small:4px;
+ --gmp-mat-spacing-medium:5px;
+ --gmp-mat-spacing-large:7px;
+ --gmp-mat-color-secondary-container:#f1f1f1;
+ --gmp-mat-color-on-secondary-container:#17120e;
+ --gmp-button-border-width:1px;
+ --gmp-button-border-color:#d1d1d1;
+}
+.directory-address{font-size:13px}
+.directory-styles{display:flex;flex-wrap:wrap;gap:4px}
+.directory-styles .tag{font-size:11px;line-height:1.4}
+.directory-price{font-size:14px;line-height:1.35}
+.directory-price strong{font-weight:700}
+.directory-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;margin-top:2px}
+.directory-actions a{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;text-decoration:none;min-height:44px}
+.directory-actions .directory-details{border:1.5px solid var(--ink);border-radius:99px;padding:0 12px}
+.directory-actions .directory-rating-fallback{font-weight:500}
+.directory-entry a[x-apple-data-detectors]{text-decoration:none!important;color:inherit!important}
+@media(max-width:760px){#dir .grid .directory-entry{padding:12px 8px 13px}.directory-actions .directory-details{min-height:44px}}
